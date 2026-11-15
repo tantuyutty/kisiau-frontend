@@ -1,0 +1,94 @@
+# kisiau-frontend
+
+This template should help get you started developing with Vue 3 in Vite.
+
+## Recommended IDE Setup
+
+[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+
+## Recommended Browser Setup
+
+- Chromium-based browsers (Chrome, Edge, Brave, etc.):
+  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
+  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
+- Firefox:
+  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
+  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+
+## Type Support for `.vue` Imports in TS
+
+TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+
+This project uses strict TypeScript without `allowJs`. Vue components with scripts should use `<script setup lang="ts">` so their imports retain component types. Check them with `pnpm exec vue-tsc --noEmit -p tsconfig.app.json`.
+
+## Customize configuration
+
+See [Vite Configuration Reference](https://vite.dev/config/).
+
+## Project Setup
+
+```sh
+pnpm install
+```
+
+Environment files (`.env` and `.env.*`) are ignored, except `.env.example` for non-secret examples. Never put secrets in `VITE_*` variables: Vite exposes those values to the browser.
+
+### Compile and Hot-Reload for Development
+
+```sh
+pnpm dev
+```
+
+Routes are defined in `src/router/index.ts`. Top-level route paths must start with `/` (for example, `/login` and `/register`); otherwise router initialization fails and the app cannot mount.
+
+### Page layouts
+
+- `src/App.vue` contains the root `RouterView`. Routes select their layouts; individual views should not import a layout again.
+- `layouts/BaseLayout.vue` renders the shared navbar, a nested `RouterView`, and the footer for `/` (`Landing`), `/login` (`Login`), and `/register` (`Register`).
+- `layouts/DashboardLayout.vue` renders the sidebar, logout action, and a nested `RouterView` for protected dashboard pages. `/dashboard` redirects to `/dashboard/profile` (`Profile`), which renders `views/ProfileView.vue`.
+- `layouts/AuthLayout.vue` is not currently connected to the router; login and registration render directly inside `BaseLayout`.
+- `views/auth/auth.css` contains shared form styles. Keep authentication page content in `LoginView.vue` and `RegisterView.vue`, and reusable UI components in `components/`.
+
+To add a public page with the site navigation, add its route under `BaseLayout`'s `children`. To add a protected dashboard page with the sidebar, add its route under `DashboardLayout`'s `children`; it inherits `requiresAuth: true` from the parent. Child paths should be relative, such as `profile`, to retain the parent URL prefix.
+
+### Authentication API
+
+Open the frontend at `http://localhost:5173`. The Vite development proxy forwards `/api` and `/sanctum` to `http://localhost:8000`.
+
+| Page                                     | POST endpoint           | JSON fields                                          |
+| ---------------------------------------- | ----------------------- | ---------------------------------------------------- |
+| `/login`                                 | `/api/v1/auth/login`    | `email`, `password`                                  |
+| `/register`                              | `/api/v1/auth/register` | `name`, `email`, `password`, `password_confirmation` |
+| `/dashboard/profile` (dashboard sidebar) | `/api/v1/auth/logout`   | No body                                              |
+
+Requests use Laravel session cookies, not bearer tokens. `src/api/auth.ts` first requests `/sanctum/csrf-cookie`, then submits JSON with credentials and the `X-XSRF-TOKEN` header. The backend must include `localhost:5173` in `SANCTUM_STATEFUL_DOMAINS`; if you change the frontend host or port, update that setting to match.
+
+Login returns to the `redirect` query path or `/`. Registration requires matching passwords of at least 8 characters and redirects to `/login` with a success notice. Backend validation and authentication errors appear above the form.
+
+On the first navigation after loading or refreshing any page (including `/`, `/login`, and `/register`), the route guard calls `GET /api/user` to restore the Pinia user from the backend session cookie. A valid session restores the member menu; a 401 leaves public pages accessible as a guest. Other verification failures leave public pages accessible and log an error to the console. Protected pages still deny access when verification fails. No user or login flag is persisted in local storage.
+
+`/dashboard/profile` is a login-only page showing the current user's name and email. The dashboard parent route requires authentication, so all its children inherit that requirement. The route guard calls `GET /api/user` on each protected navigation, including reloads. A 401 redirects to `/login?redirect=...`; login returns to that original URL. Other verification failures deny entry and display an error on the login page.
+
+The dashboard sidebar's logout button calls the backend with CSRF protection, clears the Pinia user only after success (or a 401 for an already-expired session), and replaces the current route with the login page. A failed logout keeps the user visible, shows an alert beside the button, and allows another attempt. Returning to `/dashboard/profile` after logout requires logging in again.
+
+Frontend guards control navigation, not API authorization. Keep sensitive backend endpoints protected with `auth:sanctum`; this page reads its user data from the existing protected `/api/user` endpoint rather than local storage.
+
+The Vite proxy is development-only. Production must reverse-proxy `/api` and `/sanctum` to Laravel on the frontend's origin and configure Sanctum for that origin.
+
+### Type-Check, Compile and Minify for Production
+
+```sh
+pnpm build
+```
+
+### Run Unit Tests with [Vitest](https://vitest.dev/)
+
+```sh
+pnpm test:unit
+```
+
+### Lint with [ESLint](https://eslint.org/)
+
+```sh
+pnpm lint
+```
