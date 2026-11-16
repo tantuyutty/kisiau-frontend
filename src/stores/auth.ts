@@ -2,13 +2,22 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getCurrentUser, login, logout, type AuthUser, type LoginCredentials } from '@/api/auth'
 
+type SessionStatus = 'unknown' | 'checking' | 'authenticated' | 'guest' | 'error'
+
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<AuthUser | null>(null)
+  const sessionStatus = ref<SessionStatus>('unknown')
 
   async function refreshUser() {
-    user.value = null
-    user.value = await getCurrentUser()
-    return user.value
+    sessionStatus.value = 'checking'
+    try {
+      user.value = await getCurrentUser()
+      sessionStatus.value = user.value ? 'authenticated' : 'guest'
+      return user.value
+    } catch (error) {
+      sessionStatus.value = 'error'
+      throw error
+    }
   }
 
   async function signIn(credentials: LoginCredentials) {
@@ -19,7 +28,8 @@ export const useAuthStore = defineStore('auth', () => {
   async function signOut() {
     await logout()
     user.value = null
+    sessionStatus.value = 'guest'
   }
 
-  return { user, refreshUser, signIn, signOut }
+  return { user, sessionStatus, refreshUser, signIn, signOut }
 })
