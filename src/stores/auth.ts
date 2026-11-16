@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { getCurrentUser, logout, type AuthUser } from '@/api/auth'
+import { getCurrentUser, login, logout, type AuthUser, type LoginCredentials } from '@/api/auth'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<AuthUser | null>(null)
@@ -11,10 +11,15 @@ export const useAuthStore = defineStore('auth', () => {
     return user.value
   }
 
+  async function signIn(credentials: LoginCredentials) {
+    await login(credentials)
+    await refreshUser()
+  }
+
   async function signOut() {
     await logout()
     user.value = null
   }
 
-  return { user, refreshUser, signOut }
+  return { user, refreshUser, signIn, signOut }
 })

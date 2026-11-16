@@ -2,7 +2,6 @@
 import { reactive, ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
-import { login } from "@/api/auth";
 import { MoveRight } from "@lucide/vue";
 
 const auth = useAuthStore();
@@ -24,8 +23,7 @@ const handleLogin = async () => {
   isLoading.value = true;
 
   try {
-    await login(form);
-    await auth.refreshUser();
+    await auth.signIn(form);
 
     // 判斷網址上是否有 redirect 參數，有的話跳回原頁面，沒有則回首頁
     const redirectPath =
