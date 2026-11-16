@@ -28,7 +28,8 @@ const handleLogin = async () => {
     await auth.refreshUser();
 
     // 判斷網址上是否有 redirect 參數，有的話跳回原頁面，沒有則回首頁
-    const redirectPath = typeof route.query.redirect === "string" ? route.query.redirect : "/";
+    const redirectPath =
+      typeof route.query.redirect === "string" ? route.query.redirect : "/dashboard";
     router.push(redirectPath);
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : "登入失敗，請檢查帳號密碼";
