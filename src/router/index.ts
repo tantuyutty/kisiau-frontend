@@ -12,13 +12,25 @@ const routes = [
         component: () => import("@/views/LandingView.vue"),
         meta: { requiresAuth: false },
       },
+    ],
+  },
+  {
+    path: "/login",
+    component: () => import("@/layouts/AuthLayout.vue"),
+    children: [
       {
-        path: "login",
+        path: "",
         name: "Login",
         component: () => import("@/views/auth/LoginView.vue"),
       },
+    ],
+  },
+  {
+    path: "/register",
+    component: () => import("@/layouts/AuthLayout.vue"),
+    children: [
       {
-        path: "register",
+        path: "",
         name: "Register",
         component: () => import("@/views/auth/RegisterView.vue"),
       },

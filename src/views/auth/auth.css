@@ -1,7 +1,7 @@
-.login-box {
-  width: 100%;
-  max-width: 360px;
+.form-container {
+  margin-bottom: 2rem;
 }
+
 .form-group {
   margin-bottom: 1rem;
   display: flex;
@@ -9,14 +9,21 @@
 }
 .form-group label {
   margin-bottom: 0.4rem;
-  font-weight: bold;
-  font-size: 1rem;
+  font-weight: 500;
+  font-size: 0.875rem;
 }
 .form-group input {
   min-width: 0;
-  padding: 0.6rem;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 1rem;
+  border: 2px solid #1a1a1a;
+  border-radius: 16px;
+  line-height: 1.5;
+  transition: outline 180ms linear;
+  &:focus-visible {
+    outline: 2px solid #1a1a1a78;
+    outline-offset: 0px;
+  }
 }
 .error-alert,
 .success-alert {
@@ -35,24 +42,16 @@
   background-color: #dcfce7;
   color: #166534;
 }
+
 h2 {
   margin-block-end: 20px;
 }
-button {
-  width: 100%;
-  padding: 0.7rem;
-  background-color: #2563eb;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-}
-button:disabled {
-  background-color: #93c5fd;
-  color: #172554;
-  cursor: not-allowed;
-}
+
 .auth-footer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
   margin-top: 1rem;
   text-align: center;
   font-size: 0.9rem;

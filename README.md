@@ -39,14 +39,14 @@ Environment files (`.env` and `.env.*`) are ignored, except `.env.example` for n
 pnpm dev
 ```
 
-Routes are defined in `src/router/index.ts`. Top-level route paths must start with `/` (for example, `/login` and `/register`); otherwise router initialization fails and the app cannot mount.
+Routes are defined in `src/router/index.ts`. Use explicit top-level paths (`/`, `/login`, and `/register`); an empty top-level auth path can match `/` without a child view and hide the landing page.
 
 ### Page layouts
 
 - `src/App.vue` contains the root `RouterView`. Routes select their layouts; individual views should not import a layout again.
-- `layouts/BaseLayout.vue` renders the shared navbar, a nested `RouterView`, and the footer for `/` (`Landing`), `/login` (`Login`), and `/register` (`Register`).
+- `layouts/BaseLayout.vue` renders the shared navbar, a nested `RouterView`, and the footer for `/` (`Landing`).
 - `layouts/DashboardLayout.vue` renders the sidebar, logout action, and a nested `RouterView` for protected dashboard pages. `/dashboard` redirects to `/dashboard/profile` (`Profile`), which renders `views/ProfileView.vue`.
-- `layouts/AuthLayout.vue` is not currently connected to the router; login and registration render directly inside `BaseLayout`.
+- `layouts/AuthLayout.vue` renders the Go Back link and a nested `RouterView` for `/login` (`Login`) and `/register` (`Register`). Each has an explicit top-level path with a default child view, keeping the auth layout from matching `/`.
 - `views/auth/auth.css` contains shared form styles. Keep authentication page content in `LoginView.vue` and `RegisterView.vue`, and reusable UI components in `components/`.
 
 To add a public page with the site navigation, add its route under `BaseLayout`'s `children`. To add a protected dashboard page with the sidebar, add its route under `DashboardLayout`'s `children`; it inherits `requiresAuth: true` from the parent. Child paths should be relative, such as `profile`, to retain the parent URL prefix.

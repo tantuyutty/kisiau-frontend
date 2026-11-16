@@ -21,6 +21,30 @@ afterEach(() => {
 });
 
 describe("App", () => {
+  it("renders the landing page instead of the auth layout at /", async () => {
+    window.history.replaceState({}, "", "/");
+    fetchMock.mockImplementation(async () => new Response(null, { status: 401 }));
+
+    const [{ default: App }, { default: router }, { createPinia }] = await Promise.all([
+      import("@/App.vue"),
+      import("@/router"),
+      import("pinia"),
+    ]);
+    const wrapper = mount(App, {
+      global: { plugins: [createPinia(), router] },
+    });
+    cleanup.push(() => {
+      wrapper.unmount();
+      router.options.history.destroy();
+    });
+    await router.isReady();
+    await flushPromises();
+
+    expect(wrapper.get("main h1").text()).toBe("kisiau");
+    expect(wrapper.get("main").text()).toContain("把錢存起來！");
+    expect(wrapper.text()).not.toContain("Go Back");
+  });
+
   it("keeps the profile visible and explains a failed logout", async () => {
     fetchMock.mockImplementation(async (input) => {
       switch (String(input)) {

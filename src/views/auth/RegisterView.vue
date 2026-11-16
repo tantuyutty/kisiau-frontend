@@ -1,12 +1,50 @@
+<script setup lang="ts">
+import { reactive, ref } from "vue";
+import { useRouter } from "vue-router";
+import { register } from "@/api/auth";
+
+const router = useRouter();
+const form = reactive({
+  name: "",
+  email: "",
+  password: "",
+  password_confirmation: "",
+});
+const isLoading = ref(false);
+const errorMessage = ref("");
+
+const handleRegister = async () => {
+  if (isLoading.value) return;
+
+  errorMessage.value = "";
+
+  if (form.password !== form.password_confirmation) {
+    errorMessage.value = "兩次輸入的密碼不一致。";
+    return;
+  }
+
+  isLoading.value = true;
+
+  try {
+    await register(form);
+    await router.push({ name: "Login", query: { registered: "1" } });
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : "註冊失敗，請稍後再試。";
+  } finally {
+    isLoading.value = false;
+  }
+};
+</script>
+
 <template>
-  <div class="login-box">
-    <h2>註冊帳號</h2>
+  <h2>註冊 kisiau，開始記帳</h2>
 
-    <div v-if="errorMessage" class="error-alert" role="alert">
-      {{ errorMessage }}
-    </div>
+  <div v-if="errorMessage" class="error-alert" role="alert">
+    {{ errorMessage }}
+  </div>
 
-    <form @submit.prevent="handleRegister">
+  <form @submit.prevent="handleRegister">
+    <div class="form-container">
       <div class="form-group">
         <label for="name">姓名</label>
         <input
@@ -58,55 +96,21 @@
           :disabled="isLoading"
         />
       </div>
-
-      <button type="submit" :disabled="isLoading">
-        {{ isLoading ? "註冊中..." : "註冊" }}
-      </button>
-    </form>
-
-    <div class="auth-footer">
-      已經有帳號？
-      <RouterLink :to="{ name: 'Login' }">立即登入</RouterLink>
     </div>
+    <button class="ks-btn register-btn" type="submit" :disabled="isLoading">
+      {{ isLoading ? "註冊中..." : "註冊" }}
+    </button>
+  </form>
+
+  <div class="auth-footer">
+    <span class="muted">已經有帳號？</span>
+    <RouterLink :to="{ name: 'Login' }">立即登入</RouterLink>
   </div>
 </template>
 
-<script setup lang="ts">
-import { reactive, ref } from "vue";
-import { useRouter } from "vue-router";
-import { register } from "@/api/auth";
-
-const router = useRouter();
-const form = reactive({
-  name: "",
-  email: "",
-  password: "",
-  password_confirmation: "",
-});
-const isLoading = ref(false);
-const errorMessage = ref("");
-
-const handleRegister = async () => {
-  if (isLoading.value) return;
-
-  errorMessage.value = "";
-
-  if (form.password !== form.password_confirmation) {
-    errorMessage.value = "兩次輸入的密碼不一致。";
-    return;
-  }
-
-  isLoading.value = true;
-
-  try {
-    await register(form);
-    await router.push({ name: "Login", query: { registered: "1" } });
-  } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : "註冊失敗，請稍後再試。";
-  } finally {
-    isLoading.value = false;
-  }
-};
-</script>
-
 <style scoped src="./auth.css"></style>
+<style>
+.register-btn {
+  width: 100%;
+}
+</style>
