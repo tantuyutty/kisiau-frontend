@@ -8,6 +8,6 @@
 
 <style>
 footer {
-  padding: 8px 40px;
+  padding: 16px 40px;
 }
 </style>

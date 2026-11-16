@@ -1,0 +1,46 @@
+:root {
+  --background: #fdfdfd;
+  --foreground: #1a1a1a;
+  --border: #d8d8d8;
+  --muted: #f0f0f0;
+  --muted-foreground: #666666;
+}
+
+.muted {
+  color: var(--muted-foreground);
+}
+
+.ks-btn {
+  display: inline-block;
+  white-space: nowrap;
+  background-color: var(--background);
+  font-size: 1rem;
+  padding: 8px 12px;
+  font-weight: 700;
+  transition: ease-in-out all;
+  transition-duration: 120ms;
+  border-radius: 16px;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  border: 2px solid #1a1a1a;
+  box-shadow: 0px 2px 0px 0px #1a1a1a;
+  line-height: 1.5;
+  &:focus {
+    outline: 2px solid #1a1a1a78;
+    outline-offset: 0px;
+  }
+  &:hover,
+  &:active {
+    transform: translate(0px, 2px);
+    box-shadow: 0px 0px 0px 0px #1a1a1a;
+  }
+  &:active {
+    background-color: lightgoldenrodyellow;
+  }
+  &:disabled {
+    background-color: lightgoldenrodyellow;
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+}

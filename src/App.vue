@@ -50,11 +50,6 @@ body {
   scrollbar-color: gray transparent;
 }
 
-:root {
-  --foreground: #1a1a1a;
-  --background: #fdfdfd;
-}
-
 body {
   font-family: sans-serif;
 }
