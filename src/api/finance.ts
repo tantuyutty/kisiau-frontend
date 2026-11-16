@@ -1,0 +1,71 @@
+import { apiRequest } from "./http";
+
+export interface Account {
+  id: number;
+  name: string;
+  currency: string;
+  opening_balance: string;
+  balance: string;
+  archived_at: string | null;
+}
+
+export interface CreateAccount {
+  name: string;
+  currency: string;
+  opening_balance: string;
+}
+
+export interface Transaction {
+  id: number;
+  account_id: number;
+  destination_account_id: number | null;
+  amount: string;
+  category: string | null;
+  title: string | null;
+  description: string | null;
+  occurred_at: string;
+  type: "income" | "expense" | "transfer";
+}
+
+export interface CreateTransaction {
+  account_id: number;
+  destination_account_id?: number;
+  amount: string;
+  category?: string;
+  title?: string;
+  description?: string;
+  occurred_at: string;
+}
+
+export async function listAccounts(): Promise<Account[]> {
+  const response = await apiRequest("/api/v1/accounts", {
+    errorMessage: "無法載入帳戶，請稍後再試。",
+  });
+  return response.json();
+}
+
+export async function createAccount(details: CreateAccount): Promise<Account> {
+  const response = await apiRequest("/api/v1/accounts", {
+    method: "POST",
+    body: details,
+    errorMessage: "無法新增帳戶，請稍後再試。",
+  });
+  return response.json();
+}
+
+export async function listTransactions(accountId?: number): Promise<Transaction[]> {
+  const query = accountId === undefined ? "" : `?account_id=${accountId}`;
+  const response = await apiRequest(`/api/v1/transactions${query}`, {
+    errorMessage: "無法載入交易，請稍後再試。",
+  });
+  return response.json();
+}
+
+export async function createTransaction(details: CreateTransaction): Promise<Transaction> {
+  const response = await apiRequest("/api/v1/transactions", {
+    method: "POST",
+    body: details,
+    errorMessage: "無法新增交易，請稍後再試。",
+  });
+  return response.json();
+}

@@ -29,7 +29,10 @@ const handleLogout = async () => {
   <div class="dashboard-layout">
     <aside>
       <nav aria-label="後台導覽">
-        <div class=""></div>
+        <div class="nav-primary">
+          <RouterLink class="ks-btn nav-btn" :to="{ name: 'Accounts' }">帳戶</RouterLink>
+          <RouterLink class="ks-btn nav-btn" :to="{ name: 'Transactions' }">交易</RouterLink>
+        </div>
         <div class="nav-footer" aria-label="個人設置">
           <RouterLink :to="{ name: 'Profile' }">
             <button class="ks-btn nav-btn">個人資料</button>
@@ -62,7 +65,9 @@ const handleLogout = async () => {
   display: grid;
   padding: 8px;
   grid-template-columns: 220px minmax(0, 1fr);
-  min-height: 100svh;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
 }
 
 aside {
@@ -74,6 +79,15 @@ nav {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+
+.nav-primary {
+  display: grid;
+  gap: 12px;
+}
+
+.nav-primary .router-link-active {
+  background-color: lightgoldenrodyellow;
 }
 
 .nav-footer {
@@ -122,8 +136,34 @@ nav {
 }
 
 main {
+  min-height: 0;
+  overflow: auto;
   padding: 24px;
   border: 2px solid #000000;
   border-radius: 8px;
+}
+
+@media (max-width: 700px) {
+  .dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  aside {
+    padding: 0;
+  }
+
+  nav {
+    gap: 20px;
+  }
+
+  .nav-primary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  main {
+    padding: 20px 12px;
+  }
 }
 </style>

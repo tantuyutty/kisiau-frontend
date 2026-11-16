@@ -45,7 +45,7 @@ Routes are defined in `src/router/index.ts`. Use explicit top-level paths (`/`, 
 
 - `src/App.vue` contains the root `RouterView`. Routes select their layouts; individual views should not import a layout again.
 - `layouts/BaseLayout.vue` renders the shared navbar, a nested `RouterView`, and the footer for `/` (`Landing`).
-- `layouts/DashboardLayout.vue` renders the sidebar, logout action, and a nested `RouterView` for protected dashboard pages. `/dashboard` redirects to `/dashboard/profile` (`Profile`), which renders `views/ProfileView.vue`.
+- `layouts/DashboardLayout.vue` renders the sidebar, logout action, and a nested `RouterView` for protected dashboard pages. The layout is constrained to the dynamic viewport height; only the main content scrolls, keeping navigation stationary on desktop and mobile. `/dashboard` redirects to `/dashboard/profile` (`Profile`), which renders `views/ProfileView.vue`.
 - `layouts/AuthLayout.vue` renders the Go Back link and a nested `RouterView` for `/login` (`Login`) and `/register` (`Register`). Each has an explicit top-level path with a default child view, keeping the auth layout from matching `/`.
 - `views/auth/auth.css` contains shared form styles. Keep authentication page content in `LoginView.vue` and `RegisterView.vue`, and reusable UI components in `components/`.
 
@@ -61,7 +61,7 @@ Open the frontend at `http://localhost:5173`. The Vite development proxy forward
 | `/register`                              | `/api/v1/auth/register` | `name`, `email`, `password`, `password_confirmation` |
 | `/dashboard/profile` (dashboard sidebar) | `/api/v1/auth/logout`   | No body                                              |
 
-Requests use Laravel session cookies, not bearer tokens. `src/api/auth.ts` first requests `/sanctum/csrf-cookie`, then submits JSON with credentials and the `X-XSRF-TOKEN` header. The backend must include `localhost:5173` in `SANCTUM_STATEFUL_DOMAINS`; if you change the frontend host or port, update that setting to match.
+Requests use Laravel session cookies, not bearer tokens. `src/api/http.ts` shares the transport for authentication and finance requests: every write first requests `/sanctum/csrf-cookie`, then submits JSON with credentials and the decoded `X-XSRF-TOKEN` header. The backend must include `localhost:5173` in `SANCTUM_STATEFUL_DOMAINS`; if you change the frontend host or port, update that setting to match.
 
 Login returns to the `redirect` query path or `/`. Registration requires matching passwords of at least 8 characters and redirects to `/login` with a success notice. Backend validation and authentication errors appear above the form.
 
@@ -74,6 +74,27 @@ The dashboard sidebar's logout button calls the backend with CSRF protection, cl
 Frontend guards control navigation, not API authorization. Keep sensitive backend endpoints protected with `auth:sanctum`; this page reads its user data from the existing protected `/api/user` endpoint rather than local storage.
 
 The Vite proxy is development-only. Production must reverse-proxy `/api` and `/sanctum` to Laravel on the frontend's origin and configure Sanctum for that origin.
+
+### Accounts and transactions
+
+The dashboard sidebar links to `/dashboard/accounts` and `/dashboard/transactions`. Both inherit the dashboard session guard.
+
+| Method | Endpoint | Frontend behavior |
+| --- | --- | --- |
+| GET | `/api/v1/accounts` | Show owned accounts, currencies, opening/current balances and archived status |
+| POST | `/api/v1/accounts` | Create a named account with an uppercase three-letter currency and signed opening balance |
+| GET | `/api/v1/transactions?account_id=…` | Show all transactions or filter by account, including incoming transfers |
+| POST | `/api/v1/transactions` | Record income, expenses and transfers |
+
+`src/api/finance.ts` models amounts as decimal strings. Enter a positive magnitude in the transaction form: income is sent positive; expenses and transfers are sent negative. The frontend does not send `type` or calculate balances. Income/expenses require a free-text category; transfers require different, active accounts using the same currency. Local transaction times are sent as UTC ISO timestamps and displayed in the browser's timezone.
+
+After creation, lists reload from the backend. A failed write preserves the form; a successful write followed by a failed refresh remains a success with a separate load error, preventing misleading duplicate-entry prompts. Account links open the transaction page with an `account_id` filter.
+
+`src/stores/accounts.ts` and `src/stores/transactions.ts` share backend lists, loading errors and creation flags through Pinia. Each finance page reloads on entry; only the latest list request may update state. Transaction creation refreshes both the current transaction filter and account balances. Form drafts, validation errors and success notices remain page-local and are discarded on leaving the page.
+
+Confirmed user-id changes (including logout or a 401 session check) reset both finance stores and invalidate pending results. Refreshing the same user retains finance data; failed session checks and failed logout do not clear it. No finance state is persisted to browser storage.
+
+For an existing backend database with the obsolete required `transactions.type` column, run `php artisan migrate --no-interaction` in `kisiau-backend`. The legacy-type removal migration upgrades the schema without resetting accounts, users or transactions. Do not use `migrate:fresh` on data you need to keep.
 
 ### Type-Check, Compile and Minify for Production
 
