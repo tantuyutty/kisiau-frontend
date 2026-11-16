@@ -26,8 +26,9 @@ const auth = useAuthStore();
 
 <style scoped>
 nav {
-  position: sticky;
-  background-color: var(--background);
+  position: fixed;
+  background-color: color-mix(in srgb, var(--background) 30%, transparent);
+  width: 100dvw;
   top: 0px;
   display: flex;
   flex-wrap: wrap;
@@ -35,6 +36,7 @@ nav {
   justify-content: space-between;
   padding: 16px 40px;
   color: var(--foreground);
+  backdrop-filter: blur(4px);
 }
 
 nav a {

@@ -32,15 +32,22 @@ const handleLogout = async () => {
         <div class=""></div>
         <div class="nav-footer" aria-label="個人設置">
           <RouterLink :to="{ name: 'Profile' }">
-            <button class="nav-button">個人資料</button>
+            <button class="ks-btn nav-btn">個人資料</button>
           </RouterLink>
-          <button class="nav-button" type="button" :disabled="isLoggingOut" @click="handleLogout">
-            {{ isLoggingOut ? "登出中..." : "登出" }}
-          </button>
+          <div class="back-logout">
+            <RouterLink :to="{ name: 'Landing' }">
+              <button class="ks-btn nav-btn back-btn">回首頁</button>
+            </RouterLink>
+            <button
+              class="ks-btn logout-btn"
+              type="button"
+              :disabled="isLoggingOut"
+              @click="handleLogout"
+            >
+              {{ isLoggingOut ? "登出中..." : "登出" }}
+            </button>
+          </div>
           <p v-if="errorMessage" class="logout-error" role="alert">{{ errorMessage }}</p>
-          <RouterLink :to="{ name: 'Landing' }">
-            <button class="nav-button">回首頁</button>
-          </RouterLink>
         </div>
       </nav>
     </aside>
@@ -75,13 +82,33 @@ nav {
   gap: 8px;
 }
 
-.nav-button {
+.nav-btn {
   width: 100%;
-  padding: 8px;
-  border: 2px solid #000000;
-  border-radius: 8px;
-  background-color: #ffffff;
-  font-weight: 700;
+}
+
+.back-btn {
+  width: 100%;
+}
+
+.logout-btn {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+  background-color: pink;
+  &:hover,
+  &:active {
+    background-color: lightpink;
+  }
+}
+
+.back-logout {
+  display: flex;
+  gap: 8px;
+}
+
+.back-logout > a {
+  flex: 1;
+  min-width: 0;
 }
 
 .logout-error {
