@@ -51,6 +51,10 @@ Routes are defined in `src/router/index.ts`. Use explicit top-level paths (`/`, 
 
 To add a public page with the site navigation, add its route under `BaseLayout`'s `children`. To add a protected dashboard page with the sidebar, add its route under `DashboardLayout`'s `children`; it inherits `requiresAuth: true` from the parent. Child paths should be relative, such as `profile`, to retain the parent URL prefix.
 
+Brand icons live in `public/icon-light.svg` and `public/icon-dark.svg`. The landing hero, navbar, and SVG favicon use the light variant by default and switch to the dark variant when `prefers-color-scheme: dark` matches. This switches the icons only, not the page theme.
+
+The site uses [LINE Seed TW](https://seed.line.me/index_tw.html), self-hosted in `public/fonts/line-seed-tw/` with the original SIL Open Font License in `license.txt`. Global `@font-face` rules in `src/App.vue` load Regular (400), Bold (700), and ExtraBold (800) as needed with `font-display: swap`; form controls inherit the same family.
+
 ### Authentication API
 
 Open the frontend at `http://localhost:5173`. The Vite development proxy forwards `/api` and `/sanctum` to `http://localhost:8000`.
