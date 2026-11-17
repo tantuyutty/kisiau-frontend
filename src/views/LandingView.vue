@@ -28,7 +28,8 @@
 }
 
 .hero-title {
-  font-size: 3rem;
-  letter-spacing: -0.05em;
+  font-size: 3.5rem;
+  letter-spacing: -0.04em;
+  font-weight: 800;
 }
 </style>
