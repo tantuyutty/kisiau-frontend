@@ -4,7 +4,13 @@ import { storeToRefs } from "pinia";
 import { useAccountsStore } from "@/stores/accounts";
 
 const accountsStore = useAccountsStore();
-const { accounts, hasLoaded, isLoading, isCreating: isSubmitting, loadError } = storeToRefs(accountsStore);
+const {
+  accounts,
+  hasLoaded,
+  isLoading,
+  isCreating: isSubmitting,
+  loadError,
+} = storeToRefs(accountsStore);
 const form = reactive({ name: "", currency: "TWD", opening_balance: "0.00" });
 const createError = ref("");
 const successMessage = ref("");
@@ -34,7 +40,9 @@ function updateCurrency(event: Event) {
   input.value = form.currency;
 }
 
-onMounted(() => { void accountsStore.load(); });
+onMounted(() => {
+  void accountsStore.load();
+});
 </script>
 
 <template>
@@ -54,19 +62,42 @@ onMounted(() => { void accountsStore.load(); });
           <fieldset :disabled="!hasLoaded || isLoading || isSubmitting">
             <label class="form-field">
               <span>帳戶名稱</span>
-              <input v-model.trim="form.name" type="text" maxlength="255" required />
+              <input
+                class="ks-input"
+                v-model.trim="form.name"
+                type="text"
+                maxlength="255"
+                required
+              />
             </label>
             <label class="form-field">
               <span>幣別</span>
-              <input :value="form.currency" type="text" maxlength="3" pattern="[A-Z]{3}" required @input="updateCurrency" />
+              <input
+                class="ks-input"
+                :value="form.currency"
+                type="text"
+                maxlength="3"
+                pattern="[A-Z]{3}"
+                required
+                @input="updateCurrency"
+              />
             </label>
             <label class="form-field">
               <span>期初餘額</span>
-              <input v-model="form.opening_balance" type="text" inputmode="decimal" pattern="-?[0-9]{1,13}(\.[0-9]{1,2})?" required />
+              <input
+                class="ks-input"
+                v-model="form.opening_balance"
+                type="text"
+                inputmode="decimal"
+                pattern="-?[0-9]{1,13}(\.[0-9]{1,2})?"
+                required
+              />
             </label>
             <p class="muted">可輸入負數，最多兩位小數。</p>
             <div class="form-actions">
-              <button class="ks-btn" type="submit">{{ isSubmitting ? "建立中…" : "建立帳戶" }}</button>
+              <button class="ks-btn" type="submit">
+                {{ isSubmitting ? "建立中…" : "建立帳戶" }}
+              </button>
             </div>
           </fieldset>
         </form>
@@ -76,7 +107,12 @@ onMounted(() => { void accountsStore.load(); });
         <h2 id="account-list-title">帳戶列表</h2>
         <div class="filter-row">
           <p class="muted">包含已封存的帳戶。</p>
-          <button class="ks-btn" type="button" :disabled="isLoading || isSubmitting" @click="accountsStore.load()">
+          <button
+            class="ks-btn"
+            type="button"
+            :disabled="isLoading || isSubmitting"
+            @click="accountsStore.load()"
+          >
             {{ isLoading ? "載入中…" : loadError ? "重試載入" : "重新整理" }}
           </button>
         </div>
@@ -104,7 +140,12 @@ onMounted(() => { void accountsStore.load(); });
                 <td class="amount">{{ account.opening_balance }}</td>
                 <td class="amount">{{ account.balance }}</td>
                 <td>{{ account.archived_at ? "已封存" : "使用中" }}</td>
-                <td><RouterLink :to="{ name: 'Transactions', query: { account_id: String(account.id) } }">查看交易</RouterLink></td>
+                <td>
+                  <RouterLink
+                    :to="{ name: 'Transactions', query: { account_id: String(account.id) } }"
+                    >查看交易</RouterLink
+                  >
+                </td>
               </tr>
             </tbody>
           </table>

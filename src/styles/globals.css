@@ -44,3 +44,32 @@
     cursor: not-allowed;
   }
 }
+
+.ks-input {
+  background-color: var(--background);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 16px;
+  outline: none;
+  border: 2px solid #1a1a1a;
+  transition: 120ms ease-in-out all;
+  &:focus {
+    outline: 2px solid #1a1a1a78;
+    outline-offset: 0px;
+  }
+}
+
+.page-heading {
+  margin-bottom: 28px;
+}
+
+.page-heading h1 {
+  font-size: 2rem;
+  letter-spacing: -0.04em;
+}
+
+.page-heading p {
+  color: var(--muted-foreground);
+  max-width: 60ch;
+}

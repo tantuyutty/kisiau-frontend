@@ -30,6 +30,7 @@ const handleLogout = async () => {
     <aside>
       <nav aria-label="後台導覽">
         <div class="nav-primary">
+          <RouterLink class="ks-btn nav-btn" :to="{ name: 'Overview' }">總覽</RouterLink>
           <RouterLink class="ks-btn nav-btn" :to="{ name: 'Accounts' }">帳戶</RouterLink>
           <RouterLink class="ks-btn nav-btn" :to="{ name: 'Transactions' }">交易</RouterLink>
         </div>
@@ -140,7 +141,7 @@ main {
   overflow: auto;
   padding: 24px;
   border: 2px solid #000000;
-  border-radius: 8px;
+  border-radius: 16px;
 }
 
 @media (max-width: 700px) {

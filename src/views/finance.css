@@ -5,20 +5,6 @@
   line-height: 1.6;
 }
 
-.page-heading {
-  margin-bottom: 28px;
-}
-
-.page-heading h1 {
-  font-size: 2rem;
-  letter-spacing: -0.04em;
-}
-
-.page-heading p {
-  color: var(--muted-foreground);
-  max-width: 60ch;
-}
-
 .finance-columns {
   display: grid;
   grid-template-columns: minmax(240px, 310px) minmax(0, 1fr);
@@ -59,12 +45,42 @@
 .filter-row select {
   width: 100%;
   min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
   background: var(--background);
   color: var(--foreground);
-  font-weight: 400;
+}
+
+.form-field select,
+.filter-row select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  appearance: base-select;
+
+  &::picker-icon {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+  }
+}
+
+.form-field option {
+  font-weight: 700;
+  padding: 8px;
+  border-radius: 12px;
+  &:focus-visible {
+    background-color: #e7e7e7;
+    outline: 2px solid #1a1a1a78;
+    outline-offset: -2px;
+  }
+}
+
+select::picker(select) {
+  appearance: base-select; /* 自訂展開的下拉面板樣式 */
+  background-color: #f9f9f9;
+  border-radius: 16px;
+  border: 2px solid #1a1a1a;
+  margin-block: 8px;
+  padding: 2px;
 }
 
 .form-field textarea {
@@ -75,11 +91,6 @@
 .form-field small {
   font-weight: 400;
   color: var(--muted-foreground);
-}
-
-.finance-page :is(input, select, textarea, button, a):focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 3px;
 }
 
 .form-actions,

@@ -43,6 +43,11 @@ const routes = [
     redirect: { name: "Profile" },
     children: [
       {
+        path: "overview",
+        name: "Overview",
+        component: () => import("@/views/OverviewView.vue"),
+      },
+      {
         path: "profile",
         name: "Profile",
         component: () => import("@/views/ProfileView.vue"),

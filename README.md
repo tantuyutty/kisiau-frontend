@@ -83,6 +83,8 @@ The Vite proxy is development-only. Production must reverse-proxy `/api` and `/s
 
 The dashboard sidebar links to `/dashboard/accounts` and `/dashboard/transactions`. Both inherit the dashboard session guard.
 
+Shared finance form styles live in `src/views/finance.css`. Customizable selects use a flex row to keep the selected value and picker arrow aligned; `appearance: base-select` applies only to selects and their pickers, not inputs or textareas.
+
 | Method | Endpoint | Frontend behavior |
 | --- | --- | --- |
 | GET | `/api/v1/accounts` | Show owned accounts, currencies, opening/current balances and archived status |
