@@ -12,19 +12,6 @@
   font-weight: 500;
   font-size: 0.875rem;
 }
-.form-group input {
-  min-width: 0;
-  padding: 8px 12px;
-  font-size: 1rem;
-  border: 2px solid #1a1a1a;
-  border-radius: 16px;
-  line-height: 1.5;
-  transition: outline 180ms linear;
-  &:focus-visible {
-    outline: 2px solid #1a1a1a78;
-    outline-offset: 0px;
-  }
-}
 .error-alert,
 .success-alert {
   padding: 0.6rem;

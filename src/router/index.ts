@@ -40,7 +40,7 @@ const routes = [
     path: "/dashboard",
     component: () => import("@/layouts/DashboardLayout.vue"),
     meta: { requiresAuth: true },
-    redirect: { name: "Profile" },
+    redirect: { name: "Overview" },
     children: [
       {
         path: "overview",

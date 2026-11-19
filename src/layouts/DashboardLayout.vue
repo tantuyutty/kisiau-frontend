@@ -142,6 +142,9 @@ main {
   padding: 24px;
   border: 2px solid #000000;
   border-radius: 16px;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  box-shadow: 0px 2px 0px 0px #1a1a1a;
 }
 
 @media (max-width: 700px) {

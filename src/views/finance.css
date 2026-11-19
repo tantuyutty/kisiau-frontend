@@ -1,6 +1,4 @@
 .finance-page {
-  max-width: 1440px;
-  margin-inline: auto;
   color: var(--foreground);
   line-height: 1.6;
 }
@@ -56,31 +54,61 @@
   justify-content: space-between;
   gap: 12px;
   appearance: base-select;
-
+  cursor: pointer;
   &::picker-icon {
     flex-shrink: 0;
     margin-inline-start: auto;
+    transition: 120ms transform;
+  }
+  &:hover {
+    background-color: #e7e7e7;
+  }
+  &:focus {
+    outline: 2px solid #1a1a1a78;
+    outline-offset: 0px;
+  }
+  &::picker(select) {
+    appearance: base-select; /* 自訂展開的下拉面板樣式 */
+    background-color: #f9f9f9;
+    border-radius: 16px;
+    border: 2px solid #1a1a1a;
+    margin-block: 8px;
+    padding: 4px;
+    opacity: 0;
+    box-shadow: 0px 4px 10px #c9c9c9;
+    cursor: default;
+    transition:
+      opacity 120ms ease,
+      transform 120ms ease,
+      display 120ms ease allow-discrete,
+      overlay 120ms ease allow-discrete;
+  }
+  &:open::picker(select) {
+    opacity: 1;
+    transform: translateY(0);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  &:open::picker-icon {
+    transform: scaleY(-1);
   }
 }
 
 .form-field option {
   font-weight: 700;
-  padding: 8px;
+  padding: 8px 8px;
   border-radius: 12px;
+  cursor: pointer;
+  &:hover,
   &:focus-visible {
     background-color: #e7e7e7;
-    outline: 2px solid #1a1a1a78;
-    outline-offset: -2px;
+    outline: 0px;
   }
-}
-
-select::picker(select) {
-  appearance: base-select; /* 自訂展開的下拉面板樣式 */
-  background-color: #f9f9f9;
-  border-radius: 16px;
-  border: 2px solid #1a1a1a;
-  margin-block: 8px;
-  padding: 2px;
+  &::checkmark {
+    display: none;
+  }
 }
 
 .form-field textarea {

@@ -55,6 +55,7 @@ const handleLogin = async () => {
       <div class="form-group">
         <label for="email">Email</label>
         <input
+          class="ks-input"
           id="email"
           v-model.trim="form.email"
           type="email"
@@ -67,6 +68,7 @@ const handleLogin = async () => {
       <div class="form-group">
         <label for="password">密碼</label>
         <input
+          class="ks-input"
           id="password"
           v-model="form.password"
           type="password"

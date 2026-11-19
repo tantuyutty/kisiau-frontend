@@ -48,6 +48,7 @@ const handleRegister = async () => {
       <div class="form-group">
         <label for="name">姓名</label>
         <input
+          class="ks-input"
           id="name"
           v-model.trim="form.name"
           type="text"
@@ -61,6 +62,7 @@ const handleRegister = async () => {
       <div class="form-group">
         <label for="email">Email</label>
         <input
+          class="ks-input"
           id="email"
           v-model.trim="form.email"
           type="email"
@@ -74,6 +76,7 @@ const handleRegister = async () => {
       <div class="form-group">
         <label for="password">密碼（至少 8 個字元）</label>
         <input
+          class="ks-input"
           id="password"
           v-model="form.password"
           type="password"
@@ -87,6 +90,7 @@ const handleRegister = async () => {
       <div class="form-group">
         <label for="password_confirmation">確認密碼</label>
         <input
+          class="ks-input"
           id="password_confirmation"
           v-model="form.password_confirmation"
           type="password"
