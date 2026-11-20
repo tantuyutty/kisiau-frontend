@@ -1,3 +1,6 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
 :root {
   --background: #fdfdfd;
   --foreground: #1a1a1a;
