@@ -11,18 +11,14 @@ const auth = useAuthStore();
         <source srcset="/icon-dark.svg" media="(prefers-color-scheme: dark)" />
         <img src="/icon-light.svg" alt="" width="40" height="40" />
       </picture>
-      <h2>kisiau</h2>
+      <h2 class="px-2 text-xl tracking-tighter">kisiau</h2>
     </RouterLink>
     <ul class="menu-list">
       <li v-if="auth.user" class="menu-item">
-        <RouterLink :to="{ name: 'Profile' }">
-          <button class="ks-btn">去記帳！</button>
-        </RouterLink>
+        <RouterLink class="ks-btn" :to="{ name: 'Profile' }">去記帳！</RouterLink>
       </li>
       <li v-if="!auth.user" class="menu-item">
-        <RouterLink :to="{ name: 'Login' }">
-          <button class="ks-btn">登入</button>
-        </RouterLink>
+        <RouterLink class="ks-btn" :to="{ name: 'Login' }">登入</RouterLink>
       </li>
     </ul>
   </nav>
@@ -31,7 +27,7 @@ const auth = useAuthStore();
 <style scoped>
 nav {
   position: fixed;
-  background-color: color-mix(in srgb, var(--background) 30%, transparent);
+  background-color: color-mix(in srgb, var(--ui-bg) 30%, transparent);
   width: 100dvw;
   top: 0px;
   display: flex;
@@ -39,7 +35,7 @@ nav {
   gap: 8px;
   justify-content: space-between;
   padding: 16px 40px;
-  color: var(--foreground);
+  color: var(--ui-text);
   backdrop-filter: blur(4px);
 }
 
@@ -48,21 +44,15 @@ nav a {
 }
 
 nav a:visited {
-  color: var(--foreground);
+  color: var(--ui-text);
   text-decoration: none;
 }
 
 #site-title {
   display: flex;
   align-items: center;
-  gap: 8px;
   font-weight: 900;
   align-self: center;
-}
-
-#site-title h2 {
-  margin: 0;
-  letter-spacing: -0.05em;
 }
 
 .menu-list {

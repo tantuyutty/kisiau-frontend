@@ -8,7 +8,7 @@ const errorMessage = ref("");
 
 <template>
   <section v-if="auth.user" class="login-box" aria-labelledby="member-title">
-    <h1 id="member-title">個人資料</h1>
+    <h1 id="member-title" class="text-4xl font-bold">個人資料</h1>
 
     <dl>
       <dt>姓名</dt>

@@ -48,7 +48,7 @@ onMounted(() => {
 <template>
   <section class="finance-page" aria-labelledby="accounts-title">
     <header class="page-heading">
-      <h1 id="accounts-title">帳戶</h1>
+      <h1 id="accounts-title" class="text-4xl font-bold">帳戶</h1>
       <p>建立帳戶並查看各帳戶的餘額。</p>
     </header>
 

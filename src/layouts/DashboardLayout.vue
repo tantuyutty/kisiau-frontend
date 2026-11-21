@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import { useToast } from "@nuxt/ui/composables/useToast";
 import { useAuthStore } from "@/stores/auth";
 
 const auth = useAuthStore();
 const router = useRouter();
 const isLoggingOut = ref(false);
 const errorMessage = ref("");
+const toast = useToast();
 
 const handleLogout = async () => {
   if (isLoggingOut.value) return;
@@ -16,7 +18,9 @@ const handleLogout = async () => {
 
   try {
     await auth.signOut();
-    await router.replace({ name: "Login", query: { logged_out: "1" } });
+    await router.replace({ name: "Login" });
+
+    toast.add({ title: "登出", description: "", color: "success", progress: false });
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : "登出失敗，請稍後再試。";
   } finally {

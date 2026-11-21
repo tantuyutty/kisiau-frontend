@@ -1,7 +1,7 @@
 <template>
   <div class="hero">
-    <div class="hero-content">
-      <h1 class="hero-title">kisiau</h1>
+    <div class="text-center text-highlighted">
+      <h1 class="tracking-tighter text-6xl font-extrabold">kisiau</h1>
       <p>把錢存起來！</p>
     </div>
   </div>
@@ -19,17 +19,5 @@
   margin-inline: auto;
   display: grid;
   place-items: center;
-}
-
-.hero-content {
-  width: fit-content;
-  height: fit-content;
-  text-align: center;
-}
-
-.hero-title {
-  font-size: 3.5rem;
-  letter-spacing: -0.04em;
-  font-weight: 800;
 }
 </style>

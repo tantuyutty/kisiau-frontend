@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import AppNavbar from "@/components/shared/AppNavbar.vue";
-import AppFooter from "@/components/shared/AppFooter.vue";
+import KSNavbar from "@/components/shared/KSNavbar.vue";
+import KSFooter from "@/components/shared/KSFooter.vue";
 </script>
 
 <template>
-  <AppNavbar />
+  <KSNavbar />
   <main>
     <RouterView />
   </main>
-  <AppFooter />
+  <KSFooter />
 </template>
 
 <style></style>

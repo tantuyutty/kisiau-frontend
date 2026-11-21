@@ -164,7 +164,7 @@ function kindLabel(type: Transaction["type"]) {
 <template>
   <section class="finance-page">
     <header class="page-heading">
-      <h1>交易</h1>
+      <h1 class="text-4xl font-bold">交易</h1>
       <p>記錄收入、支出與帳戶之間的轉帳。</p>
     </header>
 
@@ -383,3 +383,4 @@ function kindLabel(type: Transaction["type"]) {
 </template>
 
 <style scoped src="./finance.css"></style>
+<style></style>

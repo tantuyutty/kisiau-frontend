@@ -45,15 +45,16 @@ Routes are defined in `src/router/index.ts`. Use explicit top-level paths (`/`, 
 
 - `src/App.vue` contains the root `RouterView`. Routes select their layouts; individual views should not import a layout again.
 - `layouts/BaseLayout.vue` renders the shared navbar, a nested `RouterView`, and the footer for `/` (`Landing`).
-- `layouts/DashboardLayout.vue` renders the sidebar, logout action, and a nested `RouterView` for protected dashboard pages. The layout is constrained to the dynamic viewport height; only the main content scrolls, keeping navigation stationary on desktop and mobile. `/dashboard` redirects to `/dashboard/profile` (`Profile`), which renders `views/ProfileView.vue`.
+- `layouts/DashboardLayout.vue` renders the sidebar, logout action, and a nested `RouterView` for protected dashboard pages. The layout is constrained to the dynamic viewport height; only the main content scrolls, keeping navigation stationary on desktop and mobile. `/dashboard` redirects to `/dashboard/overview` (`Overview`).
 - `layouts/AuthLayout.vue` renders the Go Back link and a nested `RouterView` for `/login` (`Login`) and `/register` (`Register`). Each has an explicit top-level path with a default child view, keeping the auth layout from matching `/`.
 - `views/auth/auth.css` contains shared form styles. Keep authentication page content in `LoginView.vue` and `RegisterView.vue`, and reusable UI components in `components/`.
+- `src/styles/globals.css` defines shared `.ks-btn` and `.ks-input` styles. The login `UButton` uses a local flex layout so the loading icon and label stay on one line.
 
 To add a public page with the site navigation, add its route under `BaseLayout`'s `children`. To add a protected dashboard page with the sidebar, add its route under `DashboardLayout`'s `children`; it inherits `requiresAuth: true` from the parent. Child paths should be relative, such as `profile`, to retain the parent URL prefix.
 
 Brand icons live in `public/icon-light.svg` and `public/icon-dark.svg`. The landing hero, navbar, and SVG favicon use the light variant by default and switch to the dark variant when `prefers-color-scheme: dark` matches. This switches the icons only, not the page theme.
 
-The site uses [LINE Seed TW](https://seed.line.me/index_tw.html), self-hosted in `public/fonts/line-seed-tw/` with the original SIL Open Font License in `license.txt`. Global `@font-face` rules in `src/App.vue` load Regular (400), Bold (700), and ExtraBold (800) as needed with `font-display: swap`; form controls inherit the same family.
+The site uses [LINE Seed TW](https://seed.line.me/index_tw.html), self-hosted in `public/fonts/line-seed-tw/` with the original SIL Open Font License in `license.txt`. Global `@font-face` rules in `src/styles/globals.css` load Regular (400), Bold (700), and ExtraBold (800) as needed with `font-display: swap`; form controls inherit the same family.
 
 ### Authentication API
 
@@ -67,13 +68,13 @@ Open the frontend at `http://localhost:5173`. The Vite development proxy forward
 
 Requests use Laravel session cookies, not bearer tokens. `src/api/http.ts` shares the transport for authentication and finance requests: every write first requests `/sanctum/csrf-cookie`, then submits JSON with credentials and the decoded `X-XSRF-TOKEN` header. The backend must include `localhost:5173` in `SANCTUM_STATEFUL_DOMAINS`; if you change the frontend host or port, update that setting to match.
 
-Login returns to the `redirect` query path or `/`. Registration requires matching passwords of at least 8 characters and redirects to `/login` with a success notice. Backend validation and authentication errors appear above the form.
+On submit, login uses Nuxt UI's `UForm` with Zod to trim and validate the email and require a non-empty password without modifying it. On success it returns to the `redirect` query path or `/dashboard` (which redirects to `/dashboard/overview`). Registration requires matching passwords of at least 8 characters and redirects to `/login` with a success notice. Backend validation and authentication errors appear above the form.
 
 On the first navigation after loading or refreshing any page (including `/`, `/login`, and `/register`), the route guard calls `GET /api/user` to restore the Pinia user from the backend session cookie. A valid session restores the member menu; a 401 leaves public pages accessible as a guest. Other verification failures leave public pages accessible and log an error to the console. Protected pages still deny access when verification fails. No user or login flag is persisted in local storage.
 
 `/dashboard/profile` is a login-only page showing the current user's name and email. The dashboard parent route requires authentication, so all its children inherit that requirement. The route guard calls `GET /api/user` on each protected navigation, including reloads. A 401 redirects to `/login?redirect=...`; login returns to that original URL. Other verification failures deny entry and display an error on the login page.
 
-The dashboard sidebar's logout button calls the backend with CSRF protection, clears the Pinia user only after success (or a 401 for an already-expired session), and replaces the current route with the login page. A failed logout keeps the user visible, shows an alert beside the button, and allows another attempt. Returning to `/dashboard/profile` after logout requires logging in again.
+The dashboard sidebar's logout button calls the backend with CSRF protection, clears the Pinia user only after success (or a 401 for an already-expired session), and replaces the current route with the login page and shows a success toast. A failed logout keeps the user visible, shows an alert beside the button, and allows another attempt. Returning to `/dashboard/profile` after logout requires logging in again.
 
 Frontend guards control navigation, not API authorization. Keep sensitive backend endpoints protected with `auth:sanctum`; this page reads its user data from the existing protected `/api/user` endpoint rather than local storage.
 

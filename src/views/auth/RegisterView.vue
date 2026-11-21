@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
+import { useToast } from "@nuxt/ui/composables/useToast";
 import { register } from "@/api/auth";
 
 const router = useRouter();
@@ -12,6 +13,7 @@ const form = reactive({
 });
 const isLoading = ref(false);
 const errorMessage = ref("");
+const toast = useToast();
 
 const handleRegister = async () => {
   if (isLoading.value) return;
@@ -27,7 +29,14 @@ const handleRegister = async () => {
 
   try {
     await register(form);
-    await router.push({ name: "Login", query: { registered: "1" } });
+    await router.push({ name: "Login" });
+
+    toast.add({
+      title: "註冊成功，請使用 Email 和密碼登入。",
+      description: "",
+      color: "success",
+      progress: false,
+    });
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : "註冊失敗，請稍後再試。";
   } finally {

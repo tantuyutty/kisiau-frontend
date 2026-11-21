@@ -1,64 +1,73 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-:root {
-  --background: #fdfdfd;
-  --foreground: #1a1a1a;
-  --border: #d8d8d8;
-  --muted: #f0f0f0;
-  --muted-foreground: #666666;
+@font-face {
+  font-family: "LINE Seed TW";
+  src: url("/fonts/line-seed-tw/LINESeedTW_OTF_Rg.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LINE Seed TW";
+  src: url("/fonts/line-seed-tw/LINESeedTW_OTF_Bd.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LINE Seed TW";
+  src: url("/fonts/line-seed-tw/LINESeedTW_OTF_Eb.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@theme {
+  --font-sans: "LINE Seed TW", system-ui, sans-serif;
 }
 
 .muted {
-  color: var(--muted-foreground);
+  color: var(--ui-text-muted);
 }
 
 .ks-btn {
-  display: inline-block;
-  white-space: nowrap;
-  background-color: var(--background);
-  font-size: 1rem;
-  font-weight: 700;
-  padding: 8px 12px;
-  transition: 120ms ease-in-out all;
-  border-radius: 16px;
-  cursor: pointer;
-  user-select: none;
-  outline: 0px solid #1a1a1a00;
-  border: 2px solid #1a1a1a;
+  @apply block px-3 py-2 whitespace-nowrap font-bold tracking-tighter bg-default text-default leading-6 rounded-2xl outline-0 border-2 select-none transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
   box-shadow: 0px 2px 0px 0px #1a1a1a;
-  line-height: 1.5;
-  &:focus {
-    outline: 2px solid #1a1a1a78;
-    outline-offset: 0px;
-  }
   &:hover {
-    background-color: #dddddd;
+    @apply bg-muted;
+  }
+  &:focus {
+    @apply outline-2 outline-black/50;
   }
   &:active {
-    transform: translate(0px, 2px);
+    @apply translate-y-0.5;
     box-shadow: 0px 0px 0px 0px #1a1a1a;
-    background-color: lightgoldenrodyellow;
   }
   &:disabled {
-    background-color: lightgoldenrodyellow;
-    color: var(--muted-foreground);
-    cursor: not-allowed;
+    @apply bg-muted cursor-not-allowed;
   }
 }
 
 .ks-input {
-  background-color: var(--background);
-  font-size: 1rem;
-  font-weight: 700;
-  padding: 8px 12px;
-  border-radius: 16px;
-  outline: 0px solid #1a1a1a00;
-  border: 2px solid #1a1a1a;
-  transition: 120ms ease-in-out all;
+  @apply px-3 py-2 bg-default ring-2 ring-black ring-inset outline-0 leading-6 font-bold rounded-2xl transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
   &:focus {
-    outline: 2px solid #1a1a1a78;
-    outline-offset: 0px;
+    @apply outline-2 outline-black/50 ring-black;
+  }
+  &[aria-invalid="true"] {
+    @apply ring-error;
+    &:focus {
+      @apply outline-error/50;
+    }
   }
 }
 
@@ -66,12 +75,7 @@
   margin-bottom: 28px;
 }
 
-.page-heading h1 {
-  font-size: 2rem;
-  letter-spacing: -0.04em;
-}
-
 .page-heading p {
-  color: var(--muted-foreground);
+  color: var(--ui-text-muted);
   max-width: 60ch;
 }

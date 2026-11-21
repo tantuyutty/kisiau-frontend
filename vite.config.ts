@@ -8,7 +8,18 @@ import ui from "@nuxt/ui/vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss(), ui()],
+  plugins: [
+    vue(),
+    vueDevTools(),
+    tailwindcss(),
+    ui({
+      ui: {
+        colors: {
+          neutral: "zinc",
+        },
+      },
+    }),
+  ],
   server: {
     proxy: {
       "/api": {

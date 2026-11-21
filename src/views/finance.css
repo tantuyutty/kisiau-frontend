@@ -1,8 +1,3 @@
-.finance-page {
-  color: var(--foreground);
-  line-height: 1.6;
-}
-
 .finance-columns {
   display: grid;
   grid-template-columns: minmax(240px, 310px) minmax(0, 1fr);
@@ -12,11 +7,6 @@
 
 .finance-panel {
   min-width: 0;
-}
-
-.finance-panel h2 {
-  font-size: 1.2rem;
-  margin-bottom: 16px;
 }
 
 .finance-form,
@@ -43,8 +33,8 @@
 .filter-row select {
   width: 100%;
   min-width: 0;
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--ui-bg);
+  color: var(--ui-text);
 }
 
 .form-field select,
@@ -118,7 +108,7 @@
 
 .form-field small {
   font-weight: 400;
-  color: var(--muted-foreground);
+  color: var(--ui-text-muted);
 }
 
 .form-actions,
@@ -171,7 +161,7 @@
   text-align: left;
   vertical-align: top;
   padding: 12px 10px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--ui-border);
   overflow-wrap: anywhere;
   max-width: 28ch;
 }
@@ -179,7 +169,7 @@
 .finance-table th {
   white-space: nowrap;
   font-weight: 600;
-  color: var(--muted-foreground);
+  color: var(--ui-text-muted);
 }
 
 .finance-table .amount {
@@ -195,7 +185,7 @@
 
 .empty-state {
   padding-block: 28px;
-  color: var(--muted-foreground);
+  color: var(--ui-text-muted);
 }
 
 @media (max-width: 1100px) {
