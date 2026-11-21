@@ -15,7 +15,7 @@ const auth = useAuthStore();
     </RouterLink>
     <ul class="menu-list">
       <li v-if="auth.user" class="menu-item">
-        <RouterLink class="ks-btn" :to="{ name: 'Profile' }">去記帳！</RouterLink>
+        <RouterLink class="ks-btn" :to="{ name: 'Overview' }">去記帳！</RouterLink>
       </li>
       <li v-if="!auth.user" class="menu-item">
         <RouterLink class="ks-btn" :to="{ name: 'Login' }">登入</RouterLink>
