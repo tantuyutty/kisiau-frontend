@@ -88,6 +88,8 @@ Use **深色模式** in the Dashboard sidebar (inside the navigation menu on mob
 
 The dashboard sidebar links to `/dashboard/accounts` and `/dashboard/transactions`. Both inherit the dashboard session guard.
 
+New registrations automatically receive a `預設` account in TWD with a zero opening balance. The overview loads and shows active accounts on entry. `GET /api/user` returns `default_account_id`; the new-transaction form preselects that account only if it is active, and the user can choose another. Existing users keep their accounts and have no default assigned by the migration.
+
 Shared finance form styles live in `src/views/finance.css`. Customizable selects use a flex row to keep the selected value and picker arrow aligned; `appearance: base-select` applies only to selects and their pickers, not inputs or textareas.
 
 | Method | Endpoint | Frontend behavior |

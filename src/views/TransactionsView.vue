@@ -4,10 +4,12 @@ import { useRoute } from "vue-router";
 import { storeToRefs } from "pinia";
 import { type CreateTransaction, type Transaction } from "@/api/finance";
 import { useAccountsStore } from "@/stores/accounts";
+import { useAuthStore } from "@/stores/auth";
 import { useTransactionsStore } from "@/stores/transactions";
 
 const route = useRoute();
 const accountsStore = useAccountsStore();
+const auth = useAuthStore();
 const transactionsStore = useTransactionsStore();
 const {
   accounts,
@@ -52,8 +54,19 @@ const form = reactive({
   occurredAt: localNow(),
 });
 
+const selectedAccountId = computed({
+  get: () => {
+    if (form.accountId) return form.accountId;
+    const defaultId = auth.user?.default_account_id;
+    return activeAccounts.value.some((account) => account.id === defaultId) ? String(defaultId) : "";
+  },
+  set: (value: string) => {
+    form.accountId = value;
+  },
+});
+
 const source = computed(() =>
-  activeAccounts.value.find((account) => String(account.id) === form.accountId),
+  activeAccounts.value.find((account) => String(account.id) === selectedAccountId.value),
 );
 const destinations = computed(() =>
   activeAccounts.value.filter(
@@ -62,7 +75,7 @@ const destinations = computed(() =>
   ),
 );
 
-watch([() => form.kind, () => form.accountId, destinations], () => {
+watch([() => form.kind, selectedAccountId, destinations], () => {
   if (
     form.kind !== "transfer" ||
     !destinations.value.some((account) => String(account.id) === form.destinationId)
@@ -217,7 +230,7 @@ function kindLabel(type: Transaction["type"]) {
             </label>
             <label class="form-field"
               >{{ form.kind === "transfer" ? "轉出帳戶" : "帳戶" }}
-              <select class="ks-input" v-model="form.accountId" required>
+              <select class="ks-input" v-model="selectedAccountId" required>
                 <option value="" disabled>選擇帳戶</option>
                 <option
                   v-for="account in activeAccounts"

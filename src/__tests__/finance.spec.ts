@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { createPinia } from "pinia";
+import { useAuthStore } from "@/stores/auth";
 import TransactionsView from "@/views/TransactionsView.vue";
 
 const accounts = [
@@ -13,13 +14,22 @@ const accounts = [
 const fetchMock = vi.fn<typeof fetch>();
 let wrapper: VueWrapper | undefined;
 
-async function openTransactions() {
+async function openTransactions(defaultAccountId?: number | null) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: "/", component: TransactionsView }],
   });
   await router.push("/");
-  wrapper = mount(TransactionsView, { global: { plugins: [createPinia(), router] } });
+  const pinia = createPinia();
+  if (defaultAccountId !== undefined) {
+    useAuthStore(pinia).user = {
+      id: 7,
+      name: "Session User",
+      email: "session@example.test",
+      default_account_id: defaultAccountId,
+    };
+  }
+  wrapper = mount(TransactionsView, { global: { plugins: [pinia, router] } });
   await flushPromises();
   return wrapper;
 }
@@ -45,11 +55,24 @@ afterEach(() => {
 
 describe("transaction entry", () => {
   it.each([
+    { defaultAccount: 2, selected: "2" },
+    { defaultAccount: 4, selected: "" },
+    { defaultAccount: null, selected: "" },
+  ])("selects only an available default account ($defaultAccount)", async ({
+    defaultAccount,
+    selected,
+  }) => {
+    const view = await openTransactions(defaultAccount);
+
+    expect(view.get<HTMLSelectElement>("form select[required]").element.value).toBe(selected);
+  });
+
+  it.each([
     ["income", "9999999999999.99"],
     ["expense", "-9999999999999.99"],
     ["transfer", "-9999999999999.99"],
   ])("sends exact decimal strings and UTC dates for %s", async (kind, signedAmount) => {
-    const view = await openTransactions();
+    const view = await openTransactions(2);
     await view.get("select").setValue(kind);
     await view.findAll("select")[1]!.setValue("1");
     if (kind === "transfer") {

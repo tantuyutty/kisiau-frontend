@@ -14,6 +14,7 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
+  default_account_id: number | null;
 }
 
 export async function login(credentials: LoginCredentials): Promise<void> {
