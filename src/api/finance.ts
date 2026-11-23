@@ -1,11 +1,14 @@
 import { apiRequest } from "./http";
 
+export type DisplayDecimalPlaces = 0 | 1 | 2;
+
 export interface Account {
   id: number;
   name: string;
   currency: string;
   opening_balance: string;
   balance: string;
+  display_decimal_places: DisplayDecimalPlaces;
   archived_at: string | null;
 }
 
@@ -13,6 +16,7 @@ export interface CreateAccount {
   name: string;
   currency: string;
   opening_balance: string;
+  display_decimal_places?: DisplayDecimalPlaces;
 }
 
 export interface Transaction {
@@ -49,6 +53,18 @@ export async function createAccount(details: CreateAccount): Promise<Account> {
     method: "POST",
     body: details,
     errorMessage: "無法新增帳戶，請稍後再試。",
+  });
+  return response.json();
+}
+
+export async function updateAccountDisplay(
+  accountId: number,
+  displayDecimalPlaces: DisplayDecimalPlaces,
+): Promise<Account> {
+  const response = await apiRequest(`/api/v1/accounts/${accountId}`, {
+    method: "PATCH",
+    body: { display_decimal_places: displayDecimalPlaces },
+    errorMessage: "無法更新顯示位數，請稍後再試。",
   });
   return response.json();
 }

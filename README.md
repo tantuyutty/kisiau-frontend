@@ -48,6 +48,7 @@ Routes are defined in `src/router/index.ts`. Use explicit top-level paths (`/`, 
 - `layouts/DashboardLayout.vue` uses Nuxt UI's `UDashboardGroup` and `UDashboardSidebar` with custom slots for navigation and logout, plus a nested `RouterView` for protected pages. On desktop, drag the sidebar's right edge to resize or collapse it, double-click to reset its width to 220px, or use the sidebar button to collapse and expand it. At widths of 700px or less, `UDashboardSidebarToggle` opens a left-side slideover without moving the main content. It closes on navigation and does not change the desktop sidebar state. `/dashboard` redirects to `/dashboard/overview` (`Overview`).
 - `layouts/AuthLayout.vue` renders the Go Back link and a nested `RouterView` for `/login` (`Login`) and `/register` (`Register`). Each has an explicit top-level path with a default child view, keeping the auth layout from matching `/`.
 - `views/auth/auth.css` contains shared form styles. Keep authentication page content in `LoginView.vue` and `RegisterView.vue`, and reusable UI components in `components/`.
+- `src/utils/` holds reusable frontend helpers, including amount and date formatting. Keep view-specific state and handlers in their views.
 - `src/styles/globals.css` defines shared `.ks-btn` and `.ks-input` styles. The login `UButton` uses a local flex layout so the loading icon and label stay on one line.
 
 To add a public page with the site navigation, add its route under `BaseLayout`'s `children`. To add a protected dashboard page with the sidebar, add its route under `DashboardLayout`'s `children`; it inherits `requiresAuth: true` from the parent. Child paths should be relative, such as `profile`, to retain the parent URL prefix.
@@ -90,12 +91,18 @@ The dashboard sidebar links to `/dashboard/accounts` and `/dashboard/transaction
 
 New registrations automatically receive a `預設` account in TWD with a zero opening balance. The overview loads and shows active accounts on entry. `GET /api/user` returns `default_account_id`; the new-transaction form preselects that account only if it is active, and the user can choose another. Existing users keep their accounts and have no default assigned by the migration.
 
-Shared finance form styles live in `src/views/finance.css`. Customizable selects use a flex row to keep the selected value and picker arrow aligned; `appearance: base-select` applies only to selects and their pickers, not inputs or textareas.
+On the Accounts page, **預設帳戶** saves immediately when changed. Select **不設定** to clear it; only active owned accounts can be selected. **顯示小數位數** can be set when creating an account or changed from its row. The preference applies to balances and transaction amounts (using the source account for transfers). It never changes the decimal strings sent to the backend.
+
+The Accounts page uses `USelect` for both settings and shows save results and load failures through Toast notifications.
+
+Account and transaction forms use Nuxt UI's `UForm`, `UFormField`, and form controls. Both pages share the `USelect` menu styles in `src/styles/finance-select.ts` and `src/views/finance.css`.
 
 | Method | Endpoint | Frontend behavior |
 | --- | --- | --- |
 | GET | `/api/v1/accounts` | Show owned accounts, currencies, opening/current balances and archived status |
 | POST | `/api/v1/accounts` | Create a named account with an uppercase three-letter currency and signed opening balance |
+| PATCH | `/api/v1/accounts/{account}` | Save `display_decimal_places` (`0`–`2`) on an owned account |
+| PATCH | `/api/v1/user/default-account` | Save an active account’s ID as `default_account_id`, or clear it with `null` |
 | GET | `/api/v1/transactions?account_id=…` | Show all transactions or filter by account, including incoming transfers |
 | POST | `/api/v1/transactions` | Record income, expenses and transfers |
 
@@ -107,7 +114,7 @@ After creation, lists reload from the backend. A failed write preserves the form
 
 Confirmed user-id changes (including logout or a 401 session check) reset both finance stores and invalidate pending results. Refreshing the same user retains finance data; failed session checks and failed logout do not clear it. No finance state is persisted to browser storage.
 
-For an existing backend database with the obsolete required `transactions.type` column, run `php artisan migrate --no-interaction` in `kisiau-backend`. The legacy-type removal migration upgrades the schema without resetting accounts, users or transactions. Do not use `migrate:fresh` on data you need to keep.
+Run `php artisan migrate --no-interaction` in `kisiau-backend` to add account display precision or upgrade an existing database with the obsolete required `transactions.type` column. Do not use `migrate:fresh` on data you need to keep.
 
 ### Type-Check, Compile and Minify for Production
 

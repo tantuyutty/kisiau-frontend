@@ -1,18 +1,37 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
+import { nextTick } from "vue";
 import { createPinia } from "pinia";
+import USelect from "@nuxt/ui/components/Select.vue";
+import App from "@/App.vue";
 import { useAuthStore } from "@/stores/auth";
+import AccountsView from "@/views/AccountsView.vue";
 import TransactionsView from "@/views/TransactionsView.vue";
 
 const accounts = [
-  { id: 1, name: "現金", currency: "TWD", opening_balance: "1000.00", balance: "1000.00", archived_at: null },
-  { id: 2, name: "存款", currency: "TWD", opening_balance: "0.00", balance: "0.00", archived_at: null },
-  { id: 3, name: "美金", currency: "USD", opening_balance: "0.00", balance: "0.00", archived_at: null },
-  { id: 4, name: "舊帳戶", currency: "TWD", opening_balance: "0.00", balance: "0.00", archived_at: "2026-01-01T00:00:00Z" },
+  { id: 1, name: "現金", currency: "TWD", opening_balance: "1000.00", balance: "1000.00", display_decimal_places: 2, archived_at: null },
+  { id: 2, name: "存款", currency: "TWD", opening_balance: "0.00", balance: "0.00", display_decimal_places: 2, archived_at: null },
+  { id: 3, name: "美金", currency: "USD", opening_balance: "0.00", balance: "0.00", display_decimal_places: 2, archived_at: null },
+  { id: 4, name: "舊帳戶", currency: "TWD", opening_balance: "0.00", balance: "0.00", display_decimal_places: 2, archived_at: "2026-01-01T00:00:00Z" },
 ];
 const fetchMock = vi.fn<typeof fetch>();
 let wrapper: VueWrapper | undefined;
+let dashboard: HTMLDivElement;
+
+function transactionSelect(view: VueWrapper, id: string) {
+  const select = view.findAllComponents(USelect).find((control) => {
+    const props = control.props();
+    return "id" in props && props.id === id;
+  });
+  if (!select) throw new Error(`Missing select: ${id}`);
+  return select;
+}
+
+async function choose(view: VueWrapper, id: string, value: string) {
+  transactionSelect(view, id).vm.$emit("update:modelValue", value);
+  await nextTick();
+}
 
 async function openTransactions(defaultAccountId?: number | null) {
   const router = createRouter({
@@ -29,12 +48,15 @@ async function openTransactions(defaultAccountId?: number | null) {
       default_account_id: defaultAccountId,
     };
   }
-  wrapper = mount(TransactionsView, { global: { plugins: [pinia, router] } });
+  wrapper = mount(TransactionsView, { attachTo: dashboard, global: { plugins: [pinia, router] } });
   await flushPromises();
   return wrapper;
 }
 
 beforeEach(() => {
+  dashboard = document.createElement("div");
+  dashboard.id = "dashboard";
+  document.body.append(dashboard);
   document.cookie = "XSRF-TOKEN=csrf%3Dvalue; path=/";
   fetchMock.mockReset();
   fetchMock.mockImplementation(async (input) => {
@@ -49,22 +71,65 @@ beforeEach(() => {
 afterEach(() => {
   wrapper?.unmount();
   wrapper = undefined;
+  dashboard.remove();
   document.cookie = "XSRF-TOKEN=; Max-Age=0; path=/";
   vi.unstubAllGlobals();
 });
 
+it("keeps the confirmed display precision when the server rejects an edit", async () => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: "/", component: AccountsView },
+      { path: "/transactions", name: "Transactions", component: TransactionsView },
+    ],
+  });
+  await router.push("/");
+  fetchMock.mockImplementation(async (input) => {
+    if (input === "/api/v1/accounts") return Response.json(accounts);
+    if (input === "/sanctum/csrf-cookie") return new Response(null, { status: 204 });
+    if (input === "/api/v1/accounts/1") {
+      return Response.json({ message: "暫時無法儲存。" }, { status: 503 });
+    }
+    throw new Error(`Unexpected request: ${String(input)}`);
+  });
+  const view = mount(App, {
+    attachTo: dashboard,
+    global: { plugins: [createPinia(), router] },
+  });
+  wrapper = view;
+  await flushPromises();
+
+  const display = view.get('[role="combobox"][aria-label="現金的顯示小數位數"]');
+  const select = view
+    .findAllComponents(USelect)
+    .find(({ vm }) => vm.$attrs["aria-label"] === "現金的顯示小數位數");
+  expect(select).toBeDefined();
+  select!.vm.$emit("update:modelValue", 0);
+  await flushPromises();
+
+  expect(fetchMock).toHaveBeenCalledWith("/api/v1/accounts/1", expect.objectContaining({
+    method: "PATCH",
+    body: '{"display_decimal_places":0}',
+    headers: expect.objectContaining({ "X-XSRF-TOKEN": "csrf=value" }),
+  }));
+  await vi.waitFor(() => expect(document.body.textContent).toContain("暫時無法儲存。"));
+  expect(display.text()).toBe("2 位");
+  expect(view.get("tbody tr .amount").text()).toBe("1000.00");
+});
+
 describe("transaction entry", () => {
   it.each([
-    { defaultAccount: 2, selected: "2" },
-    { defaultAccount: 4, selected: "" },
-    { defaultAccount: null, selected: "" },
+    { defaultAccount: 2, selected: "存款 (TWD)" },
+    { defaultAccount: 4, selected: "選擇帳戶" },
+    { defaultAccount: null, selected: "選擇帳戶" },
   ])("selects only an available default account ($defaultAccount)", async ({
     defaultAccount,
     selected,
   }) => {
     const view = await openTransactions(defaultAccount);
 
-    expect(view.get<HTMLSelectElement>("form select[required]").element.value).toBe(selected);
+    expect(view.get("#transaction-source").text()).toBe(selected);
   });
 
   it.each([
@@ -73,12 +138,14 @@ describe("transaction entry", () => {
     ["transfer", "-9999999999999.99"],
   ])("sends exact decimal strings and UTC dates for %s", async (kind, signedAmount) => {
     const view = await openTransactions(2);
-    await view.get("select").setValue(kind);
-    await view.findAll("select")[1]!.setValue("1");
+    await choose(view, "transaction-kind", kind);
+    await choose(view, "transaction-source", "1");
     if (kind === "transfer") {
-      const destination = view.findAll("select")[2]!;
-      expect(destination.findAll("option").map((option) => option.attributes("value"))).toEqual(["", "2"]);
-      await destination.setValue("2");
+      const props = transactionSelect(view, "transaction-destination").props();
+      expect("items" in props && props.items).toEqual([
+        { label: "存款 (TWD)", value: "2" },
+      ]);
+      await choose(view, "transaction-destination", "2");
     }
     const inputs = view.findAll("input");
     await inputs[0]!.setValue("9999999999999.99");
@@ -111,9 +178,8 @@ describe("transaction entry", () => {
       }
       throw new Error(`Unexpected request: ${String(input)}`);
     });
-    const filter = view.get(".filter-row select");
-    await filter.setValue("1");
-    await filter.setValue("2");
+    await choose(view, "transaction-filter", "1");
+    await choose(view, "transaction-filter", "2");
     await flushPromises();
     first.resolve(Response.json([{ id: 1, account_id: 1, destination_account_id: null, amount: "10.00", type: "income", title: "過期結果", occurred_at: "2026-11-17T01:00:00Z" }]));
     await flushPromises();
@@ -130,7 +196,7 @@ describe("transaction entry", () => {
       }
       throw new Error(`Unexpected request: ${String(input)}`);
     });
-    await view.findAll("select")[1]!.setValue("1");
+    await choose(view, "transaction-source", "1");
     await view.findAll("input")[0]!.setValue("12.50");
     await view.findAll("input")[1]!.setValue("餐飲");
     await view.get("form").trigger("submit");
@@ -150,7 +216,7 @@ describe("transaction entry", () => {
       }
       return Response.json({}, { status: 503 });
     });
-    await view.findAll("select")[1]!.setValue("1");
+    await choose(view, "transaction-source", "1");
     await view.findAll("input")[0]!.setValue("12.50");
     await view.findAll("input")[1]!.setValue("餐飲");
     await view.get("form").trigger("submit");
@@ -174,7 +240,7 @@ describe("transaction entry", () => {
     expect(view.get('[role="alert"]').text()).toContain("無法載入交易");
     expect(view.text()).not.toContain("載入交易中");
     expect(view.text()).not.toContain("目前沒有交易紀錄");
-    await view.get(".filter-row select").setValue("2");
+    await choose(view, "transaction-filter", "2");
     await flushPromises();
     fetchMock.mockImplementation(async (input) => {
       expect(input).toBe("/api/v1/transactions?account_id=2");

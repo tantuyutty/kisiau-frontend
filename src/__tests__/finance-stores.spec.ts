@@ -7,14 +7,14 @@ import { useAuthStore } from "@/stores/auth";
 import type { Account, Transaction } from "@/api/finance";
 
 const account: Account = {
-  id: 1, name: "現金", currency: "TWD", opening_balance: "1000.00", balance: "1000.00", archived_at: null,
+  id: 1, name: "現金", currency: "TWD", opening_balance: "1000.00", balance: "1000.00", display_decimal_places: 2, archived_at: null,
 };
 const createdAccount: Account = { ...account, id: 2, name: "存款", opening_balance: "-12.50", balance: "-12.50" };
 const details = { account_id: 1, amount: "-125.50", category: "food", occurred_at: "2026-11-17T01:00:00Z" };
 const transaction: Transaction = {
   ...details, id: 1, type: "expense", destination_account_id: null, title: null, description: null,
 };
-const user = { id: 7, name: "A", email: "a@example.test" };
+const user = { id: 7, name: "A", email: "a@example.test", default_account_id: 1 };
 const fetchMock = vi.fn<typeof fetch>();
 const kinds = ["accounts", "transactions"] as const;
 type Kind = typeof kinds[number];
@@ -245,6 +245,26 @@ describe("finance identity isolation", () => {
     await Promise.all([accounts.load(), transactions.load(1)]);
     return { auth, accounts, transactions };
   }
+
+  it("keeps the saved default when an older session check returns afterward", async () => {
+    const { auth } = await loadSession();
+    const previousSession = Promise.withResolvers<Response>();
+    fetchMock.mockImplementation(async (input) => {
+      if (input === "/api/user") return previousSession.promise;
+      if (input === "/sanctum/csrf-cookie") return new Response(null, { status: 204 });
+      if (input === "/api/v1/user/default-account") {
+        return Response.json({ default_account_id: null });
+      }
+      throw new Error(`Unexpected request: ${String(input)}`);
+    });
+
+    const refresh = auth.refreshUser();
+    await auth.setDefaultAccount(null);
+    previousSession.resolve(Response.json({ ...user, name: "Updated A" }));
+    await refresh;
+
+    expect(auth.user).toMatchObject({ name: "Updated A", default_account_id: null });
+  });
 
   it("retains data for the same identity and on verification errors", async () => {
     const { auth, accounts, transactions } = await loadSession();

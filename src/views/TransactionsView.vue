@@ -6,6 +6,9 @@ import { type CreateTransaction, type Transaction } from "@/api/finance";
 import { useAccountsStore } from "@/stores/accounts";
 import { useAuthStore } from "@/stores/auth";
 import { useTransactionsStore } from "@/stores/transactions";
+import { financeSelectUi } from "@/styles/finance-select";
+import { formatLocalDateTime, toLocalDateTimeInputValue } from "@/utils/date-time";
+import { formatAmount } from "@/utils/finance-format";
 
 const route = useRoute();
 const accountsStore = useAccountsStore();
@@ -28,30 +31,57 @@ const {
 const createError = ref("");
 const successMessage = ref("");
 
-function localNow() {
-  const now = new Date();
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-}
+const accountsById = computed(() => new Map(accounts.value.map((account) => [account.id, account])));
+const transactionKinds = [
+  { label: "收入", value: "income" },
+  { label: "支出", value: "expense" },
+  { label: "轉帳", value: "transfer" },
+] satisfies { label: string; value: Transaction["type"] }[];
+const allAccountsFilter = "all";
+const sourceOptions = computed(() =>
+  activeAccounts.value.map(({ id }) => ({ label: accountLabel(id), value: String(id) })),
+);
 
 function queryAccountId(value: unknown) {
   return typeof value === "string" &&
     /^[1-9]\d*$/.test(value) &&
     Number.isSafeInteger(Number(value))
     ? value
-    : "";
+    : allAccountsFilter;
 }
 
 const filterAccount = ref(queryAccountId(route.query.account_id));
+const filteredAccountId = computed(() =>
+  filterAccount.value === allAccountsFilter ? undefined : Number(filterAccount.value),
+);
+const filterOptions = computed(() => {
+  const options = [{ label: "所有帳戶", value: allAccountsFilter }];
+  const id = filteredAccountId.value;
+  if (id !== undefined && !accountsById.value.has(id)) {
+    options.push({ label: accountLabel(id), value: filterAccount.value });
+  }
+  for (const account of accounts.value) {
+    options.push({ label: accountLabel(account.id), value: String(account.id) });
+  }
+  return options;
+});
+const formDisabled = computed(
+  () =>
+    !accountsHasLoaded.value ||
+    accountsLoading.value ||
+    !!accountsError.value ||
+    submitting.value ||
+    activeAccounts.value.length === 0,
+);
 const form = reactive({
-  kind: "expense" as "income" | "expense" | "transfer",
+  kind: "expense" as Transaction["type"],
   accountId: "",
   destinationId: "",
   amount: "",
   category: "",
   title: "",
   description: "",
-  occurredAt: localNow(),
+  occurredAt: toLocalDateTimeInputValue(new Date()),
 });
 
 const selectedAccountId = computed({
@@ -74,6 +104,9 @@ const destinations = computed(() =>
       source.value && account.id !== source.value.id && account.currency === source.value.currency,
   ),
 );
+const destinationOptions = computed(() =>
+  destinations.value.map(({ id }) => ({ label: accountLabel(id), value: String(id) })),
+);
 
 watch([() => form.kind, selectedAccountId, destinations], () => {
   if (
@@ -90,7 +123,7 @@ watch(
   },
 );
 watch(filterAccount, () => {
-  void transactionsStore.load(filterAccount.value ? Number(filterAccount.value) : undefined);
+  void transactionsStore.load(filteredAccountId.value);
 });
 
 function errorText(error: unknown) {
@@ -99,11 +132,11 @@ function errorText(error: unknown) {
 
 onMounted(() => {
   void accountsStore.load();
-  void transactionsStore.load(filterAccount.value ? Number(filterAccount.value) : undefined);
+  void transactionsStore.load(filteredAccountId.value);
 });
 
 async function submit() {
-  if (submitting.value) return;
+  if (formDisabled.value) return;
   createError.value = "";
   successMessage.value = "";
   const amount = form.amount.trim();
@@ -149,7 +182,7 @@ async function submit() {
       category: "",
       title: "",
       description: "",
-      occurredAt: localNow(),
+      occurredAt: toLocalDateTimeInputValue(new Date()),
     });
     successMessage.value = "交易已新增。";
   } catch (error) {
@@ -158,15 +191,10 @@ async function submit() {
 }
 
 function accountLabel(id: number) {
-  const account = accounts.value.find((item) => item.id === id);
+  const account = accountsById.value.get(id);
   return account
     ? `${account.name} (${account.currency})${account.archived_at ? "（已封存）" : ""}`
     : `帳戶 #${id}`;
-}
-
-function localDate(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
 }
 
 function kindLabel(type: Transaction["type"]) {
@@ -210,136 +238,127 @@ function kindLabel(type: Transaction["type"]) {
         </p>
         <p v-if="createError" class="error-alert" role="alert">{{ createError }}</p>
         <p v-if="successMessage" class="success-notice" role="status">{{ successMessage }}</p>
-        <form class="finance-form" @submit.prevent="submit">
-          <fieldset
-            :disabled="
-              !accountsHasLoaded ||
-              accountsLoading ||
-              !!accountsError ||
-              submitting ||
-              activeAccounts.length === 0
-            "
-          >
-            <label class="form-field"
-              >交易類型
-              <select class="ks-input" v-model="form.kind">
-                <option value="income">收入</option>
-                <option value="expense">支出</option>
-                <option value="transfer">轉帳</option>
-              </select>
-            </label>
-            <label class="form-field"
-              >{{ form.kind === "transfer" ? "轉出帳戶" : "帳戶" }}
-              <select class="ks-input" v-model="selectedAccountId" required>
-                <option value="" disabled>選擇帳戶</option>
-                <option
-                  v-for="account in activeAccounts"
-                  :key="account.id"
-                  :value="String(account.id)"
-                >
-                  {{ account.name }} ({{ account.currency }})
-                </option>
-              </select>
-            </label>
-            <template v-if="form.kind === 'transfer'">
-              <label class="form-field"
-                >轉入帳戶
-                <select
-                  class="ks-input"
-                  v-model="form.destinationId"
-                  required
-                  :disabled="!source || destinations.length === 0"
-                >
-                  <option value="" disabled>選擇轉入帳戶</option>
-                  <option
-                    v-for="account in destinations"
-                    :key="account.id"
-                    :value="String(account.id)"
-                  >
-                    {{ account.name }} ({{ account.currency }})
-                  </option>
-                </select>
-              </label>
-              <p v-if="!source" class="muted">請先選擇轉出帳戶。</p>
-              <p v-else-if="destinations.length === 0" class="muted">
-                沒有其他同幣別的可用帳戶，請先建立帳戶。
-              </p>
-            </template>
-            <label class="form-field"
-              >金額（正數）
-              <input
-                class="ks-input"
-                v-model="form.amount"
-                type="text"
-                inputmode="decimal"
-                required
-                pattern="[0-9]{1,13}(\.[0-9]{1,2})?"
-                placeholder="0.00"
-              />
-            </label>
-            <label class="form-field"
-              >分類{{ form.kind === "transfer" ? "（選填）" : "" }}
-              <input
-                class="ks-input"
-                v-model="form.category"
-                type="text"
-                maxlength="255"
-                :required="form.kind !== 'transfer'"
-              />
-            </label>
-            <label class="form-field"
-              >標題（選填）
-              <input class="ks-input" v-model="form.title" type="text" maxlength="255" />
-            </label>
-            <label class="form-field"
-              >描述（選填）
-              <textarea class="ks-input" v-model="form.description" maxlength="255"></textarea>
-            </label>
-            <label class="form-field"
-              >交易時間
-              <input
-                class="ks-input"
-                v-model="form.occurredAt"
-                type="datetime-local"
-                step="1"
+        <UForm
+          class="finance-form"
+          :state="form"
+          :disabled="formDisabled"
+          :validate-on="[]"
+          @submit="submit"
+        >
+          <UFormField label="交易類型" name="kind">
+            <USelect
+              id="transaction-kind"
+              v-model="form.kind"
+              class="ks-input w-full"
+              portal="#dashboard"
+              :ui="financeSelectUi"
+              :items="transactionKinds"
+            />
+          </UFormField>
+          <UFormField :label="form.kind === 'transfer' ? '轉出帳戶' : '帳戶'" name="accountId">
+            <USelect
+              id="transaction-source"
+              v-model="selectedAccountId"
+              class="ks-input w-full"
+              portal="#dashboard"
+              :ui="financeSelectUi"
+              :items="sourceOptions"
+              placeholder="選擇帳戶"
+              required
+            />
+          </UFormField>
+          <template v-if="form.kind === 'transfer'">
+            <UFormField label="轉入帳戶" name="destinationId">
+              <USelect
+                id="transaction-destination"
+                v-model="form.destinationId"
+                class="ks-input w-full"
+                portal="#dashboard"
+                :ui="financeSelectUi"
+                :items="destinationOptions"
+                :disabled="!source || destinations.length === 0"
+                placeholder="選擇轉入帳戶"
                 required
               />
-            </label>
-            <div class="form-actions">
-              <button
-                class="ks-btn"
-                type="submit"
-                :disabled="form.kind === 'transfer' && (!source || destinations.length === 0)"
-              >
-                {{ submitting ? "新增中…" : "新增交易" }}
-              </button>
-            </div>
-          </fieldset>
-        </form>
+            </UFormField>
+            <p v-if="!source" class="muted">請先選擇轉出帳戶。</p>
+            <p v-else-if="destinations.length === 0" class="muted">
+              沒有其他同幣別的可用帳戶，請先建立帳戶。
+            </p>
+          </template>
+          <UFormField label="金額（正數）" name="amount">
+            <UInput
+              v-model="form.amount"
+              class="w-full"
+              :ui="{ base: 'ks-input' }"
+              inputmode="decimal"
+              required
+              pattern="[0-9]{1,13}(\.[0-9]{1,2})?"
+              placeholder="0.00"
+            />
+          </UFormField>
+          <UFormField :label="form.kind === 'transfer' ? '分類（選填）' : '分類'" name="category">
+            <UInput
+              v-model="form.category"
+              class="w-full"
+              :ui="{ base: 'ks-input' }"
+              maxlength="255"
+              :required="form.kind !== 'transfer'"
+            />
+          </UFormField>
+          <UFormField label="標題（選填）" name="title">
+            <UInput
+              v-model="form.title"
+              class="w-full"
+              :ui="{ base: 'ks-input' }"
+              maxlength="255"
+            />
+          </UFormField>
+          <UFormField label="描述（選填）" name="description">
+            <UTextarea
+              v-model="form.description"
+              class="w-full"
+              :ui="{ base: 'ks-input min-h-20 resize-y' }"
+              maxlength="255"
+            />
+          </UFormField>
+          <UFormField label="交易時間" name="occurredAt">
+            <UInput
+              v-model="form.occurredAt"
+              class="w-full"
+              :ui="{ base: 'ks-input' }"
+              type="datetime-local"
+              step="1"
+              required
+            />
+          </UFormField>
+          <div class="form-actions">
+            <UButton
+              type="submit"
+              :ui="{ base: 'ks-btn' }"
+              :disabled="
+                formDisabled || (form.kind === 'transfer' && (!source || destinations.length === 0))
+              "
+            >
+              {{ submitting ? "新增中…" : "新增交易" }}
+            </UButton>
+          </div>
+        </UForm>
       </section>
 
       <section class="finance-panel" aria-labelledby="transactions-title">
         <h2 id="transactions-title">交易紀錄</h2>
         <div class="filter-row">
-          <label class="form-field"
-            >篩選帳戶
-            <select class="ks-input" v-model="filterAccount">
-              <option value="">所有帳戶</option>
-              <option
-                v-if="
-                  filterAccount && !accounts.some((account) => String(account.id) === filterAccount)
-                "
-                :value="filterAccount"
-              >
-                帳戶 #{{ filterAccount }}
-              </option>
-              <option v-for="account in accounts" :key="account.id" :value="String(account.id)">
-                {{ account.name }} ({{ account.currency }}){{
-                  account.archived_at ? "（已封存）" : ""
-                }}
-              </option>
-            </select>
-          </label>
+          <UFormField label="篩選帳戶" class="min-w-40 flex-1">
+            <USelect
+              id="transaction-filter"
+              v-model="filterAccount"
+              class="ks-input w-full"
+              portal="#dashboard"
+              :ui="financeSelectUi"
+              :items="filterOptions"
+            />
+          </UFormField>
         </div>
         <p
           v-if="transactionsLoading || (!transactionsHasLoaded && !transactionsError)"
@@ -353,7 +372,7 @@ function kindLabel(type: Transaction["type"]) {
           <button
             type="button"
             class="ks-btn"
-            @click="transactionsStore.load(filterAccount ? Number(filterAccount) : undefined)"
+            @click="transactionsStore.load(filteredAccountId)"
           >
             重新載入交易
           </button>
@@ -374,7 +393,7 @@ function kindLabel(type: Transaction["type"]) {
             </thead>
             <tbody>
               <tr v-for="transaction in transactions" :key="transaction.id">
-                <td>{{ localDate(transaction.occurred_at) }}</td>
+                <td>{{ formatLocalDateTime(transaction.occurred_at) }}</td>
                 <td>{{ kindLabel(transaction.type) }}</td>
                 <td>
                   {{ accountLabel(transaction.account_id)
@@ -385,7 +404,9 @@ function kindLabel(type: Transaction["type"]) {
                 <td>{{ transaction.title || "—" }}</td>
                 <td>{{ transaction.category || "—" }}</td>
                 <td>{{ transaction.description || "—" }}</td>
-                <td class="amount">{{ transaction.amount }}</td>
+                <td class="amount">
+                  {{ formatAmount(transaction.amount, accountsById.get(transaction.account_id)?.display_decimal_places) }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -396,4 +417,3 @@ function kindLabel(type: Transaction["type"]) {
 </template>
 
 <style scoped src="./finance.css"></style>
-<style></style>

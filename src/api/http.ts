@@ -4,7 +4,7 @@ interface ApiError {
 }
 
 interface RequestOptions {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PATCH";
   body?: unknown;
   errorMessage: string;
   allowUnauthorized?: boolean;
@@ -35,7 +35,7 @@ export async function apiRequest(path: string, options: RequestOptions): Promise
   const method = options.method ?? "GET";
   const headers: Record<string, string> = { Accept: "application/json" };
 
-  if (method === "POST") {
+  if (method !== "GET") {
     headers["X-XSRF-TOKEN"] = await csrfToken();
     headers["Content-Type"] = "application/json";
   }

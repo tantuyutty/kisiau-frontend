@@ -2,6 +2,7 @@
 import { onMounted } from "vue";
 import { useAuthStore } from "@/stores/auth";
 import { useAccountsStore } from "@/stores/accounts";
+import { formatAmount } from "@/utils/finance-format";
 
 const auth = useAuthStore();
 const accounts = useAccountsStore();
@@ -47,7 +48,7 @@ onMounted(() => {
           "
           class="whitespace-nowrap text-2xl font-semibold tabular-nums"
         >
-          {{ account.currency }} {{ account.balance }}
+          {{ account.currency }} {{ formatAmount(account.balance, account.display_decimal_places) }}
         </p>
       </UCard>
     </UPageGrid>

@@ -52,3 +52,13 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
   return response.json();
 }
+
+export async function updateDefaultAccount(accountId: number | null): Promise<number | null> {
+  const response = await apiRequest("/api/v1/user/default-account", {
+    method: "PATCH",
+    body: { default_account_id: accountId },
+    errorMessage: "無法更新預設帳戶，請稍後再試。",
+  });
+  const settings: Pick<AuthUser, "default_account_id"> = await response.json();
+  return settings.default_account_id;
+}

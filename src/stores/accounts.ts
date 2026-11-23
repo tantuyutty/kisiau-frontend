@@ -1,6 +1,13 @@
 import { computed, ref } from "vue";
 import { defineStore } from "pinia";
-import { createAccount, listAccounts, type Account, type CreateAccount } from "@/api/finance";
+import {
+  createAccount,
+  listAccounts,
+  updateAccountDisplay,
+  type Account,
+  type CreateAccount,
+  type DisplayDecimalPlaces,
+} from "@/api/finance";
 
 export const useAccountsStore = defineStore("accounts", () => {
   const accounts = ref<Account[]>([]);
@@ -8,6 +15,7 @@ export const useAccountsStore = defineStore("accounts", () => {
   const isLoading = ref(false);
   const loadError = ref("");
   const isCreating = ref(false);
+  const isUpdatingDisplay = ref(false);
   const activeAccounts = computed(() => accounts.value.filter((account) => account.archived_at === null));
   let generation = 0;
   let loadSequence = 0;
@@ -46,6 +54,28 @@ export const useAccountsStore = defineStore("accounts", () => {
     }
   }
 
+  async function setDisplayDecimalPlaces(
+    accountId: number,
+    digits: DisplayDecimalPlaces,
+  ): Promise<boolean> {
+    if (isUpdatingDisplay.value) return false;
+    const started = generation;
+    isUpdatingDisplay.value = true;
+    try {
+      const updated = await updateAccountDisplay(accountId, digits);
+      if (started !== generation) return false;
+      const account = accounts.value.find((account) => account.id === accountId);
+      if (account) account.display_decimal_places = updated.display_decimal_places;
+      await load();
+      return started === generation;
+    } catch (error) {
+      if (started !== generation) return false;
+      throw error;
+    } finally {
+      if (started === generation) isUpdatingDisplay.value = false;
+    }
+  }
+
   function reset(): void {
     generation++;
     loadSequence++;
@@ -54,7 +84,11 @@ export const useAccountsStore = defineStore("accounts", () => {
     isLoading.value = false;
     loadError.value = "";
     isCreating.value = false;
+    isUpdatingDisplay.value = false;
   }
 
-  return { accounts, hasLoaded, isLoading, loadError, isCreating, activeAccounts, load, create, reset };
+  return {
+    accounts, hasLoaded, isLoading, loadError, isCreating, isUpdatingDisplay,
+    activeAccounts, load, create, setDisplayDecimalPlaces, reset,
+  };
 });
