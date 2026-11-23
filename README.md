@@ -75,7 +75,7 @@ On the first navigation after loading or refreshing any page (including `/`, `/l
 
 `/dashboard/profile` is a login-only page showing the current user's name and email. The dashboard parent route requires authentication, so all its children inherit that requirement. The route guard calls `GET /api/user` on each protected navigation, including reloads. A 401 redirects to `/login?redirect=...`; login returns to that original URL. Other verification failures deny entry and display an error on the login page.
 
-The dashboard sidebar's logout button calls the backend with CSRF protection, clears the Pinia user only after success (or a 401 for an already-expired session), and replaces the current route with the login page and shows a success toast. A failed logout keeps the user visible, shows an alert beside the button, and allows another attempt. Returning to `/dashboard/profile` after logout requires logging in again.
+The dashboard sidebar's logout button uses CSRF protection. A successful logout (including a 401 for an already-expired session) clears the Pinia user, redirects to login, and shows a success Toast. A failed logout shows an error Toast with the reason, keeps the current page and session, and allows another attempt.
 
 Frontend guards control navigation, not API authorization. Keep sensitive backend endpoints protected with `auth:sanctum`; this page reads its user data from the existing protected `/api/user` endpoint rather than local storage.
 
@@ -108,9 +108,9 @@ Account and transaction forms use Nuxt UI's `UForm`, `UFormField`, and form cont
 
 `src/api/finance.ts` models amounts as decimal strings. Enter a positive magnitude in the transaction form: income is sent positive; expenses and transfers are sent negative. The frontend does not send `type` or calculate balances. Income/expenses require a free-text category; transfers require different, active accounts using the same currency. Local transaction times are sent as UTC ISO timestamps and displayed in the browser's timezone.
 
-After creation, lists reload from the backend. A failed write preserves the form; a successful write followed by a failed refresh remains a success with a separate load error, preventing misleading duplicate-entry prompts. Account links open the transaction page with an `account_id` filter.
+Transaction save results appear in Toast notifications. A failed write preserves the form; a successful transaction shows a success Toast even if the following list refresh fails. Refresh errors appear separately, preventing misleading duplicate-entry prompts. Account links open the transaction page with an `account_id` filter.
 
-`src/stores/accounts.ts` and `src/stores/transactions.ts` share backend lists, loading errors and creation flags through Pinia. Each finance page reloads on entry; only the latest list request may update state. Transaction creation refreshes both the current transaction filter and account balances. Form drafts, validation errors and success notices remain page-local and are discarded on leaving the page.
+`src/stores/accounts.ts` and `src/stores/transactions.ts` share backend lists, loading errors and creation flags through Pinia. Each finance page reloads on entry; only the latest list request may update state. Transaction creation refreshes both the current transaction filter and account balances. Form drafts and inline validation errors remain page-local and are discarded on leaving the page.
 
 Confirmed user-id changes (including logout or a 401 session check) reset both finance stores and invalidate pending results. Refreshing the same user retains finance data; failed session checks and failed logout do not clear it. No finance state is persisted to browser storage.
 

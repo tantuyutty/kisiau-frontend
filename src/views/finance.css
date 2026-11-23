@@ -48,23 +48,14 @@
   margin-bottom: 16px;
 }
 
-.error-alert,
-.success-notice {
+.error-alert {
   padding: 12px;
   border-left: 3px solid;
   margin-block: 12px;
   white-space: pre-line;
   overflow-wrap: anywhere;
-}
-
-.error-alert {
   color: light-dark(#b91c1c, #fecaca);
   background: light-dark(#fef2f2, #450a0a);
-}
-
-.success-notice {
-  color: light-dark(#245b36, #bbf7d0);
-  background: light-dark(#f0f8f1, #052e16);
 }
 
 .table-scroll {

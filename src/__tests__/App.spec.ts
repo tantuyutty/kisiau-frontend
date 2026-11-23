@@ -45,7 +45,7 @@ describe("App", () => {
     expect(wrapper.text()).not.toContain("Go Back");
   });
 
-  it("keeps the profile visible and explains a failed logout", async () => {
+  it("keeps the profile visible and shows an error toast when logout fails", async () => {
     fetchMock.mockImplementation(async (input) => {
       switch (String(input)) {
         case "/api/user":
@@ -82,7 +82,13 @@ describe("App", () => {
     await logout.trigger("click");
     await flushPromises();
 
-    expect(wrapper.get('[role="alert"]').text()).toBe("暫時無法登出，請稍後再試。");
+    await vi.waitFor(() => {
+      const toast = document.querySelector('[data-slot="viewport"]');
+      expect(toast?.querySelector('[data-slot="title"]')?.textContent).toBe("登出失敗");
+      expect(toast?.querySelector('[data-slot="description"]')?.textContent).toBe(
+        "暫時無法登出，請稍後再試。",
+      );
+    });
     expect(wrapper.get("main").text()).toContain(user.email);
     expect(router.currentRoute.value.name).toBe("Profile");
     expect(useAuthStore(pinia).user).toEqual(user);

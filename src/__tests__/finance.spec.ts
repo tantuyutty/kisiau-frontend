@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { nextTick } from "vue";
+import { defineComponent, h, nextTick, onBeforeUnmount } from "vue";
 import { createPinia } from "pinia";
 import USelect from "@nuxt/ui/components/Select.vue";
+import { useToast } from "@nuxt/ui/composables/useToast";
 import App from "@/App.vue";
 import { useAuthStore } from "@/stores/auth";
 import AccountsView from "@/views/AccountsView.vue";
@@ -18,6 +19,13 @@ const accounts = [
 const fetchMock = vi.fn<typeof fetch>();
 let wrapper: VueWrapper | undefined;
 let dashboard: HTMLDivElement;
+
+const FinanceTestApp = defineComponent({
+  setup() {
+    onBeforeUnmount(useToast().clear);
+    return () => h(App);
+  },
+});
 
 function transactionSelect(view: VueWrapper, id: string) {
   const select = view.findAllComponents(USelect).find((control) => {
@@ -48,7 +56,7 @@ async function openTransactions(defaultAccountId?: number | null) {
       default_account_id: defaultAccountId,
     };
   }
-  wrapper = mount(TransactionsView, { attachTo: dashboard, global: { plugins: [pinia, router] } });
+  wrapper = mount(FinanceTestApp, { attachTo: dashboard, global: { plugins: [pinia, router] } });
   await flushPromises();
   return wrapper;
 }
@@ -93,7 +101,7 @@ it("keeps the confirmed display precision when the server rejects an edit", asyn
     }
     throw new Error(`Unexpected request: ${String(input)}`);
   });
-  const view = mount(App, {
+  const view = mount(FinanceTestApp, {
     attachTo: dashboard,
     global: { plugins: [createPinia(), router] },
   });
@@ -187,7 +195,7 @@ describe("transaction entry", () => {
     expect(view.get("tbody").text()).not.toContain("過期結果");
   });
 
-  it("preserves entered fields and shows backend validation errors on rejection", async () => {
+  it("preserves entered fields and shows an error toast when a transaction is rejected", async () => {
     const view = await openTransactions();
     fetchMock.mockImplementation(async (input, options) => {
       if (input === "/sanctum/csrf-cookie") return new Response(null, { status: 204 });
@@ -201,7 +209,12 @@ describe("transaction entry", () => {
     await view.findAll("input")[1]!.setValue("餐飲");
     await view.get("form").trigger("submit");
     await flushPromises();
-    expect(view.get('[role="alert"]').text()).toContain("此帳戶不可使用。");
+    await vi.waitFor(() => {
+      const toast = document.querySelector('[data-slot="viewport"]');
+      expect(toast?.querySelector('[data-slot="title"]')?.textContent).toBe("無法新增交易");
+      expect(toast?.querySelector('[data-slot="description"]')?.textContent).toBe("此帳戶不可使用。");
+    });
+    expect(view.find('[role="alert"]').exists()).toBe(false);
     expect((view.findAll("input")[0]!.element as HTMLInputElement).value).toBe("12.50");
     expect((view.findAll("input")[1]!.element as HTMLInputElement).value).toBe("餐飲");
     expect(view.find('[role="status"]').exists()).toBe(false);
@@ -221,7 +234,10 @@ describe("transaction entry", () => {
     await view.findAll("input")[1]!.setValue("餐飲");
     await view.get("form").trigger("submit");
     await flushPromises();
-    expect(view.get('[role="status"]').text()).toBe("交易已新增。");
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-slot="viewport"] [data-slot="title"]')?.textContent)
+        .toBe("交易已新增。");
+    });
     expect(view.findAll('[role="alert"]').map((alert) => alert.text())).toEqual([
       expect.stringContaining("無法載入帳戶"),
       expect.stringContaining("無法載入交易"),

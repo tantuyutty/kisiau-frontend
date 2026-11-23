@@ -38,7 +38,6 @@ const router = useRouter();
 const mobileNavOpen = ref(false);
 const mobileNav = useTemplateRef<HTMLElement>("mobileNav");
 const isLoggingOut = ref(false);
-const errorMessage = ref("");
 const isDark = ref(readDashboardTheme());
 const toast = useToast();
 
@@ -74,7 +73,6 @@ const handleLogout = async () => {
   if (isLoggingOut.value) return;
 
   isLoggingOut.value = true;
-  errorMessage.value = "";
 
   try {
     await auth.signOut();
@@ -82,7 +80,11 @@ const handleLogout = async () => {
 
     toast.add({ title: "登出", description: "", color: "success", progress: false });
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : "登出失敗，請稍後再試。";
+    toast.add({
+      title: "登出失敗",
+      description: error instanceof Error ? error.message : "請稍後再試。",
+      color: "error",
+    });
   } finally {
     isLoggingOut.value = false;
   }
@@ -213,7 +215,6 @@ const handleLogout = async () => {
               <span class="nav-label">{{ isLoggingOut ? "登出中..." : "登出" }}</span>
             </button>
           </div>
-          <p v-if="errorMessage" class="logout-error" role="alert">{{ errorMessage }}</p>
         </div>
       </template>
     </UDashboardSidebar>
@@ -330,16 +331,6 @@ const handleLogout = async () => {
   min-width: 0;
 }
 
-.logout-error {
-  padding: 0.6rem;
-  border-radius: 4px;
-  background-color: light-dark(#fee2e2, #450a0a);
-  color: light-dark(#b91c1c, #fecaca);
-  font-size: 0.9rem;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
 main {
   grid-area: 1 / 2;
   min-height: 0;
@@ -375,15 +366,6 @@ main {
 
     .back-logout {
       flex-direction: column;
-    }
-
-    .logout-error {
-      position: absolute;
-      inset-inline-start: 100%;
-      inset-block-end: 0;
-      z-index: 2;
-      width: max-content;
-      max-width: 14rem;
     }
   }
 }

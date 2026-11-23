@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { storeToRefs } from "pinia";
+import { useToast } from "@nuxt/ui/composables/useToast";
 import { type CreateTransaction, type Transaction } from "@/api/finance";
 import { useAccountsStore } from "@/stores/accounts";
 import { useAuthStore } from "@/stores/auth";
@@ -29,7 +30,7 @@ const {
   isCreating: submitting,
 } = storeToRefs(transactionsStore);
 const createError = ref("");
-const successMessage = ref("");
+const toast = useToast();
 
 const accountsById = computed(() => new Map(accounts.value.map((account) => [account.id, account])));
 const transactionKinds = [
@@ -138,7 +139,6 @@ onMounted(() => {
 async function submit() {
   if (formDisabled.value) return;
   createError.value = "";
-  successMessage.value = "";
   const amount = form.amount.trim();
   if (!/^\d{1,13}(?:\.\d{1,2})?$/.test(amount) || !/[1-9]/.test(amount)) {
     createError.value = "請輸入大於零的金額，整數最多 13 位，小數最多 2 位。";
@@ -184,9 +184,13 @@ async function submit() {
       description: "",
       occurredAt: toLocalDateTimeInputValue(new Date()),
     });
-    successMessage.value = "交易已新增。";
+    toast.add({ title: "交易已新增。", color: "success" });
   } catch (error) {
-    createError.value = `無法新增交易：${errorText(error)}`;
+    toast.add({
+      title: "無法新增交易",
+      description: errorText(error),
+      color: "error",
+    });
   }
 }
 
@@ -237,7 +241,6 @@ function kindLabel(type: Transaction["type"]) {
           <RouterLink :to="{ name: 'Accounts' }">管理帳戶</RouterLink>
         </p>
         <p v-if="createError" class="error-alert" role="alert">{{ createError }}</p>
-        <p v-if="successMessage" class="success-notice" role="status">{{ successMessage }}</p>
         <UForm
           class="finance-form"
           :state="form"
