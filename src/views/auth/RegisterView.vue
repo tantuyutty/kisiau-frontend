@@ -52,68 +52,64 @@ const handleRegister = async () => {
     {{ errorMessage }}
   </div>
 
-  <form @submit.prevent="handleRegister">
-    <div class="form-container">
-      <div class="form-group">
-        <label for="name">姓名</label>
-        <input
-          class="ks-input"
-          id="name"
-          v-model.trim="form.name"
-          type="text"
-          autocomplete="name"
-          maxlength="255"
-          required
-          :disabled="isLoading"
-        />
-      </div>
-
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input
-          class="ks-input"
-          id="email"
-          v-model.trim="form.email"
-          type="email"
-          autocomplete="email"
-          maxlength="255"
-          required
-          :disabled="isLoading"
-        />
-      </div>
-
-      <div class="form-group">
-        <label for="password">密碼（至少 8 個字元）</label>
-        <input
-          class="ks-input"
-          id="password"
-          v-model="form.password"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          required
-          :disabled="isLoading"
-        />
-      </div>
-
-      <div class="form-group">
-        <label for="password_confirmation">確認密碼</label>
-        <input
-          class="ks-input"
-          id="password_confirmation"
-          v-model="form.password_confirmation"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          required
-          :disabled="isLoading"
-        />
-      </div>
-    </div>
-    <button class="ks-btn register-btn" type="submit" :disabled="isLoading">
+  <UForm
+    class="space-y-4"
+    :state="form"
+    :disabled="isLoading"
+    :validate-on="[]"
+    @submit="handleRegister"
+  >
+    <UFormField label="姓名" name="name">
+      <UInput
+        id="name"
+        v-model.trim="form.name"
+        class="w-full"
+        :ui="{ base: 'ks-input' }"
+        autocomplete="name"
+        maxlength="255"
+        required
+      />
+    </UFormField>
+    <UFormField label="Email" name="email">
+      <UInput
+        id="email"
+        v-model.trim="form.email"
+        class="w-full"
+        :ui="{ base: 'ks-input' }"
+        type="email"
+        autocomplete="email"
+        maxlength="255"
+        required
+      />
+    </UFormField>
+    <UFormField label="密碼（至少 8 個字元）" name="password">
+      <UInput
+        id="password"
+        v-model="form.password"
+        class="w-full"
+        :ui="{ base: 'ks-input' }"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+        required
+      />
+    </UFormField>
+    <UFormField label="確認密碼" name="password_confirmation">
+      <UInput
+        id="password_confirmation"
+        v-model="form.password_confirmation"
+        class="w-full"
+        :ui="{ base: 'ks-input' }"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+        required
+      />
+    </UFormField>
+    <UButton type="submit" :ui="{ base: 'ks-btn' }" :disabled="isLoading" block>
       {{ isLoading ? "註冊中..." : "註冊" }}
-    </button>
-  </form>
+    </UButton>
+  </UForm>
 
   <div class="auth-footer">
     <span class="muted">已經有帳號？</span>
@@ -122,8 +118,3 @@ const handleRegister = async () => {
 </template>
 
 <style scoped src="./auth.css"></style>
-<style>
-.register-btn {
-  width: 100%;
-}
-</style>

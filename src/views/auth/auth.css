@@ -1,17 +1,3 @@
-.form-container {
-  margin-bottom: 2rem;
-}
-
-.form-group {
-  margin-bottom: 1rem;
-  display: flex;
-  flex-direction: column;
-}
-.form-group label {
-  margin-bottom: 0.4rem;
-  font-weight: 500;
-  font-size: 0.875rem;
-}
 .error-alert,
 .success-alert {
   padding: 0.6rem;
