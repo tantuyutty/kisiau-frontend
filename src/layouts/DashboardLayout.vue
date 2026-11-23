@@ -78,7 +78,7 @@ const handleLogout = async () => {
     await auth.signOut();
     await router.replace({ name: "Login" });
 
-    toast.add({ title: "登出", description: "", color: "success", progress: false });
+    toast.add({ title: "已成功登出", description: "", color: "success", progress: false });
   } catch (error) {
     toast.add({
       title: "登出失敗",
