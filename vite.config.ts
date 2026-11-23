@@ -13,6 +13,7 @@ export default defineConfig({
     vueDevTools(),
     tailwindcss(),
     ui({
+      colorMode: false,
       ui: {
         colors: {
           neutral: "zinc",

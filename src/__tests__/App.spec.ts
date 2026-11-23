@@ -78,13 +78,14 @@ describe("App", () => {
     await flushPromises();
 
     expect(wrapper.get("main").text()).toContain(user.email);
-    await wrapper.get('button[type="button"]').trigger("click");
+    const logout = wrapper.get("button.logout-btn");
+    await logout.trigger("click");
     await flushPromises();
 
     expect(wrapper.get('[role="alert"]').text()).toBe("暫時無法登出，請稍後再試。");
     expect(wrapper.get("main").text()).toContain(user.email);
     expect(router.currentRoute.value.name).toBe("Profile");
     expect(useAuthStore(pinia).user).toEqual(user);
-    expect(wrapper.get('button[type="button"]').attributes("disabled")).toBeUndefined();
+    expect(logout.attributes("disabled")).toBeUndefined();
   });
 });

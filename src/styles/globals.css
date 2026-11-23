@@ -1,25 +1,25 @@
-@import "tailwindcss";
-@import "@nuxt/ui";
+@import 'tailwindcss';
+@import '@nuxt/ui';
 
 @font-face {
-  font-family: "LINE Seed TW";
-  src: url("/fonts/line-seed-tw/LINESeedTW_OTF_Rg.woff2") format("woff2");
+  font-family: 'LINE Seed TW';
+  src: url('/fonts/line-seed-tw/LINESeedTW_OTF_Rg.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "LINE Seed TW";
-  src: url("/fonts/line-seed-tw/LINESeedTW_OTF_Bd.woff2") format("woff2");
+  font-family: 'LINE Seed TW';
+  src: url('/fonts/line-seed-tw/LINESeedTW_OTF_Bd.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "LINE Seed TW";
-  src: url("/fonts/line-seed-tw/LINESeedTW_OTF_Eb.woff2") format("woff2");
+  font-family: 'LINE Seed TW';
+  src: url('/fonts/line-seed-tw/LINESeedTW_OTF_Eb.woff2') format('woff2');
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -27,13 +27,22 @@
 
 @layer base {
   button:not(:disabled),
-  [role="button"]:not(:disabled) {
+  [role='button']:not(:disabled) {
     cursor: pointer;
   }
 }
 
 @theme {
-  --font-sans: "LINE Seed TW", system-ui, sans-serif;
+  --font-sans: 'LINE Seed TW', system-ui, sans-serif;
+}
+
+@utility ks-shadow {
+  @apply border-2 border-black dark:border-gray-300;
+  box-shadow: 0px 2px 0px 0px #1a1a1a;
+
+  @variant dark {
+    box-shadow: 0px 2px 0px 0px #d1d5dc;
+  }
 }
 
 .muted {
@@ -41,13 +50,12 @@
 }
 
 .ks-btn {
-  @apply block px-3 py-2 whitespace-nowrap font-bold tracking-tighter bg-default text-default leading-6 rounded-2xl outline-0 border-2 select-none transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
-  box-shadow: 0px 2px 0px 0px #1a1a1a;
+  @apply block px-3 py-2 whitespace-nowrap font-bold tracking-tighter bg-default text-default leading-6 rounded-2xl outline-0 ks-shadow select-none transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
   &:hover {
     @apply bg-muted;
   }
   &:focus {
-    @apply outline-2 outline-black/50;
+    @apply outline-2 outline-black/50 dark:outline-white/50;
   }
   &:active {
     @apply translate-y-0.5;
@@ -59,11 +67,11 @@
 }
 
 .ks-input {
-  @apply px-3 py-2 bg-default ring-2 ring-black ring-inset outline-0 leading-6 font-bold rounded-2xl transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
+  @apply px-3 py-2 bg-default ring-2 ring-black dark:ring-gray-300 ring-inset outline-0 leading-6 font-bold rounded-2xl transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
   &:focus {
-    @apply outline-2 outline-black/50 ring-black;
+    @apply outline-2 outline-black/50 dark:outline-white/50 ring-black dark:ring-gray-300 bg-muted;
   }
-  &[aria-invalid="true"] {
+  &[aria-invalid='true'] {
     @apply ring-error;
     &:focus {
       @apply outline-error/50;
@@ -71,11 +79,6 @@
   }
 }
 
-.page-heading {
-  margin-bottom: 28px;
-}
-
-.page-heading p {
-  color: var(--ui-text-muted);
-  max-width: 60ch;
+#dashboard-content {
+  @apply ks-shadow;
 }

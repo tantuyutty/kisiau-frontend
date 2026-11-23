@@ -51,21 +51,22 @@
     transition: 120ms transform;
   }
   &:hover {
-    background-color: #e7e7e7;
+    background-color: light-dark(#e7e7e7, var(--ui-bg-accented));
   }
   &:focus {
-    outline: 2px solid #1a1a1a78;
+    outline: 2px solid light-dark(#1a1a1a78, var(--ui-text-muted));
     outline-offset: 0px;
   }
   &::picker(select) {
     appearance: base-select; /* 自訂展開的下拉面板樣式 */
-    background-color: #f9f9f9;
+    background-color: light-dark(#f9f9f9, var(--ui-bg-muted));
+    color: var(--ui-text);
     border-radius: 16px;
-    border: 2px solid #1a1a1a;
+    border: 2px solid light-dark(#1a1a1a, var(--ui-border-accented));
     margin-block: 8px;
     padding: 4px;
     opacity: 0;
-    box-shadow: 0px 4px 10px #c9c9c9;
+    box-shadow: 0px 4px 10px light-dark(#c9c9c9, #0008);
     cursor: default;
     transition:
       opacity 120ms ease,
@@ -93,7 +94,7 @@
   cursor: pointer;
   &:hover,
   &:focus-visible {
-    background-color: #e7e7e7;
+    background-color: light-dark(#e7e7e7, var(--ui-bg-accented));
     outline: 0px;
   }
   &::checkmark {
@@ -137,13 +138,13 @@
 }
 
 .error-alert {
-  color: #b91c1c;
-  background: #fef2f2;
+  color: light-dark(#b91c1c, #fecaca);
+  background: light-dark(#fef2f2, #450a0a);
 }
 
 .success-notice {
-  color: #245b36;
-  background: #f0f8f1;
+  color: light-dark(#245b36, #bbf7d0);
+  background: light-dark(#f0f8f1, #052e16);
 }
 
 .table-scroll {

@@ -45,7 +45,7 @@ Routes are defined in `src/router/index.ts`. Use explicit top-level paths (`/`, 
 
 - `src/App.vue` contains the root `RouterView`. Routes select their layouts; individual views should not import a layout again.
 - `layouts/BaseLayout.vue` renders the shared navbar, a nested `RouterView`, and the footer for `/` (`Landing`).
-- `layouts/DashboardLayout.vue` renders the sidebar, logout action, and a nested `RouterView` for protected dashboard pages. The layout is constrained to the dynamic viewport height; only the main content scrolls, keeping navigation stationary on desktop and mobile. `/dashboard` redirects to `/dashboard/overview` (`Overview`).
+- `layouts/DashboardLayout.vue` uses Nuxt UI's `UDashboardGroup` and `UDashboardSidebar` with custom slots for navigation and logout, plus a nested `RouterView` for protected pages. On desktop, drag the sidebar's right edge to resize or collapse it, double-click to reset its width to 220px, or use the sidebar button to collapse and expand it. At widths of 700px or less, `UDashboardSidebarToggle` opens a left-side slideover without moving the main content. It closes on navigation and does not change the desktop sidebar state. `/dashboard` redirects to `/dashboard/overview` (`Overview`).
 - `layouts/AuthLayout.vue` renders the Go Back link and a nested `RouterView` for `/login` (`Login`) and `/register` (`Register`). Each has an explicit top-level path with a default child view, keeping the auth layout from matching `/`.
 - `views/auth/auth.css` contains shared form styles. Keep authentication page content in `LoginView.vue` and `RegisterView.vue`, and reusable UI components in `components/`.
 - `src/styles/globals.css` defines shared `.ks-btn` and `.ks-input` styles. The login `UButton` uses a local flex layout so the loading icon and label stay on one line.
@@ -79,6 +79,10 @@ The dashboard sidebar's logout button calls the backend with CSRF protection, cl
 Frontend guards control navigation, not API authorization. Keep sensitive backend endpoints protected with `auth:sanctum`; this page reads its user data from the existing protected `/api/user` endpoint rather than local storage.
 
 The Vite proxy is development-only. Production must reverse-proxy `/api` and `/sanctum` to Laravel on the frontend's origin and configure Sanctum for that origin.
+
+### Dashboard appearance
+
+Use **深色模式** in the Dashboard sidebar (inside the navigation menu on mobile) to switch between light and dark. The preference is saved in this browser and applies only to Dashboard routes and their overlays. The landing, login, and registration pages stay light.
 
 ### Accounts and transactions
 
