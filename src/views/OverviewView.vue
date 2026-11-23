@@ -1,11 +1,32 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { onMounted, useTemplateRef, watch } from "vue";
+import { useScrollShadow } from "@nuxt/ui/composables/useScrollShadow";
 import { useAuthStore } from "@/stores/auth";
 import { useAccountsStore } from "@/stores/accounts";
 import { formatAmount } from "@/utils/finance-format";
 
 const auth = useAuthStore();
 const accounts = useAccountsStore();
+const accountScroller = useTemplateRef<HTMLDivElement>("accountScroller");
+const { style: scrollShadowStyle } = useScrollShadow(accountScroller, {
+  orientation: "horizontal",
+});
+
+watch(
+  accountScroller,
+  (scroller, _, onCleanup) => {
+    if (!scroller) return;
+
+    // Nuxt UI remeasures on scroll, not when the viewport or card widths change.
+    const observer = new ResizeObserver(() => {
+      scroller.dispatchEvent(new Event("scroll"));
+    });
+    observer.observe(scroller);
+    if (scroller.firstElementChild) observer.observe(scroller.firstElementChild);
+    onCleanup(() => observer.disconnect());
+  },
+  { flush: "post" },
+);
 
 onMounted(() => {
   void accounts.load();
@@ -23,34 +44,41 @@ onMounted(() => {
       目前沒有可用的帳戶。
     </p>
 
-    <UPageGrid
-      class="grid-flow-col auto-cols-max grid-cols-none gap-4 overflow-x-auto pb-1 sm:grid-cols-none lg:grid-cols-none"
+    <div
+      ref="accountScroller"
+      class="overflow-x-auto scrollbar-none pb-1"
+      :style="scrollShadowStyle"
     >
-      <UCard
-        v-for="account in accounts.activeAccounts"
-        :key="account.id"
-        :title="account.name"
-        :as="{ title: 'h3' }"
-        :ui="{
-          root: 'min-w-48 ks-shadow rounded-2xl',
-          header: '[contain:inline-size] px-3 py-2 sm:px-3',
-          title: 'wrap-anywhere',
-          body: 'sm:px-3 sm:py-2 py-2 px-3',
-        }"
-        variant="soft"
+      <UPageGrid
+        class="w-max grid-flow-col auto-cols-max grid-cols-none gap-4 sm:grid-cols-none lg:grid-cols-none"
       >
-        <p class="text-sm text-muted">目前餘額</p>
-        <p
-          :class="
-            Number(account.balance) < 0
-              ? 'text-red-700 dark:text-red-300'
-              : 'text-green-700 dark:text-green-300'
-          "
-          class="whitespace-nowrap text-2xl font-semibold tabular-nums"
+        <UCard
+          v-for="account in accounts.activeAccounts"
+          :key="account.id"
+          :title="account.name"
+          :as="{ title: 'h3' }"
+          :ui="{
+            root: 'min-w-48 ks-shadow rounded-2xl',
+            header: '[contain:inline-size] px-3 py-2 sm:px-3',
+            title: 'wrap-anywhere',
+            body: 'sm:px-3 sm:py-2 py-2 px-3',
+          }"
+          variant="soft"
         >
-          {{ account.currency }} {{ formatAmount(account.balance, account.display_decimal_places) }}
-        </p>
-      </UCard>
-    </UPageGrid>
+          <p class="text-sm text-muted">目前餘額</p>
+          <p
+            :class="
+              Number(account.balance) < 0
+                ? 'text-red-700 dark:text-red-300'
+                : 'text-green-700 dark:text-green-300'
+            "
+            class="whitespace-nowrap text-2xl font-semibold tabular-nums"
+          >
+            {{ account.currency }}
+            {{ formatAmount(account.balance, account.display_decimal_places) }}
+          </p>
+        </UCard>
+      </UPageGrid>
+    </div>
   </header>
 </template>
