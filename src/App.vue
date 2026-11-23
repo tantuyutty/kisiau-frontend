@@ -1,7 +1,7 @@
 <script setup lang="ts"></script>
 
 <template>
-  <UApp>
+  <UApp :toaster="{ position: 'top-center' }">
     <RouterView />
   </UApp>
 </template>
