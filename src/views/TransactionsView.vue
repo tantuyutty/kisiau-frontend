@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useToast } from '@nuxt/ui/composables/useToast'
+import { Pencil, Trash2 } from '@lucide/vue'
 import { type CreateTransaction, type Transaction } from '@/api/finance'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
@@ -377,44 +378,68 @@ function kindLabel(type: Transaction['type']) {
           </button>
         </div>
         <p v-else-if="transactions.length === 0" class="empty-state">目前沒有交易紀錄。</p>
-        <div v-else class="table-scroll">
-          <table class="finance-table">
-            <thead>
-              <tr>
-                <th>時間</th>
-                <th>類型</th>
-                <th>帳戶</th>
-                <th>標題</th>
-                <th>分類</th>
-                <th>描述</th>
-                <th class="amount">金額</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="transaction in transactions" :key="transaction.id">
-                <td>{{ formatLocalDateTime(transaction.occurred_at) }}</td>
-                <td>{{ kindLabel(transaction.type) }}</td>
-                <td>
-                  {{ accountLabel(transaction.account_id)
-                  }}<template v-if="transaction.destination_account_id !== null">
-                    → {{ accountLabel(transaction.destination_account_id) }}</template
-                  >
-                </td>
-                <td>{{ transaction.title || '—' }}</td>
-                <td>{{ transaction.category || '—' }}</td>
-                <td>{{ transaction.description || '—' }}</td>
-                <td class="amount">
-                  {{
-                    formatAmount(
-                      transaction.amount,
-                      accountsById.get(transaction.account_id)?.display_decimal_places,
-                    )
-                  }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <template v-else>
+          <p id="transaction-actions-note" class="muted">目前尚未開放修改或刪除交易紀錄。</p>
+          <div class="table-scroll">
+            <table class="finance-table">
+              <thead>
+                <tr>
+                  <th>時間</th>
+                  <th>類型</th>
+                  <th>帳戶</th>
+                  <th>標題</th>
+                  <th>分類</th>
+                  <th>描述</th>
+                  <th class="amount">金額</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="transaction in transactions" :key="transaction.id">
+                  <td>{{ formatLocalDateTime(transaction.occurred_at) }}</td>
+                  <td>{{ kindLabel(transaction.type) }}</td>
+                  <td>
+                    {{ accountLabel(transaction.account_id)
+                    }}<template v-if="transaction.destination_account_id !== null">
+                      → {{ accountLabel(transaction.destination_account_id) }}</template
+                    >
+                  </td>
+                  <td>{{ transaction.title || '—' }}</td>
+                  <td>{{ transaction.category || '—' }}</td>
+                  <td>{{ transaction.description || '—' }}</td>
+                  <td class="amount">
+                    {{
+                      formatAmount(
+                        transaction.amount,
+                        accountsById.get(transaction.account_id)?.display_decimal_places,
+                      )
+                    }}
+                  </td>
+                  <td class="transaction-actions">
+                    <button
+                      class="transaction-action-button"
+                      type="button"
+                      disabled
+                      :aria-label="`修改交易紀錄 #${transaction.id}`"
+                      aria-describedby="transaction-actions-note"
+                    >
+                      <Pencil :size="18" aria-hidden="true" />
+                    </button>
+                    <button
+                      class="transaction-action-button delete-transaction-button"
+                      type="button"
+                      disabled
+                      :aria-label="`刪除交易紀錄 #${transaction.id}`"
+                      aria-describedby="transaction-actions-note"
+                    >
+                      <Trash2 :size="18" aria-hidden="true" />
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
       </section>
     </div>
   </section>
