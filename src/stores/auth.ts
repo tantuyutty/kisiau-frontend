@@ -1,7 +1,12 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import {
-  getCurrentUser, login, logout, updateDefaultAccount, type AuthUser, type LoginCredentials,
+  getCurrentUser,
+  login,
+  logout,
+  updateDefaultAccount,
+  type AuthUser,
+  type LoginCredentials,
 } from '@/api/auth'
 import { useAccountsStore } from '@/stores/accounts'
 import { useTransactionsStore } from '@/stores/transactions'
@@ -71,5 +76,13 @@ export const useAuthStore = defineStore('auth', () => {
     sessionStatus.value = 'guest'
   }
 
-  return { user, sessionStatus, isUpdatingDefaultAccount, refreshUser, setDefaultAccount, signIn, signOut }
+  return {
+    user,
+    sessionStatus,
+    isUpdatingDefaultAccount,
+    refreshUser,
+    setDefaultAccount,
+    signIn,
+    signOut,
+  }
 })

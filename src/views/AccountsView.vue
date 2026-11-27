@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from "vue";
-import { storeToRefs } from "pinia";
-import { useToast } from "@nuxt/ui/composables/useToast";
-import type { Account, DisplayDecimalPlaces } from "@/api/finance";
-import { useAccountsStore } from "@/stores/accounts";
-import { useAuthStore } from "@/stores/auth";
-import { financeSelectUi } from "@/styles/finance-select";
-import { formatAmount } from "@/utils/finance-format";
+import { computed, onMounted, reactive, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useToast } from '@nuxt/ui/composables/useToast'
+import type { Account, DisplayDecimalPlaces } from '@/api/finance'
+import { useAccountsStore } from '@/stores/accounts'
+import { useAuthStore } from '@/stores/auth'
+import { financeSelectUi } from '@/styles/finance-select'
+import { formatAmount } from '@/utils/finance-format'
 
-const accountsStore = useAccountsStore();
-const auth = useAuthStore();
+const accountsStore = useAccountsStore()
+const auth = useAuthStore()
 const displayDecimalOptions = ([0, 1, 2] as const).map((value) => ({
   label: `${value} 位`,
   value,
-}));
+}))
 const {
   accounts,
   activeAccounts,
@@ -22,112 +22,115 @@ const {
   isCreating: isSubmitting,
   isUpdatingDisplay,
   loadError,
-} = storeToRefs(accountsStore);
+} = storeToRefs(accountsStore)
 const createDisabled = computed(
   () => !hasLoaded.value || isLoading.value || isSubmitting.value || isUpdatingDisplay.value,
-);
+)
 const form = reactive({
-  name: "",
-  currency: "TWD",
-  opening_balance: "0.00",
+  name: '',
+  currency: 'TWD',
+  opening_balance: '0.00',
   display_decimal_places: 2 as DisplayDecimalPlaces,
-});
-const defaultAccountId = computed(() => auth.user?.default_account_id ?? 0);
+})
+const defaultAccountId = computed(() => auth.user?.default_account_id ?? 0)
 const defaultAccountOptions = computed(() => {
   const options = activeAccounts.value.map(({ id, name, currency }) => ({
     label: `${name} (${currency})`,
     value: id,
     disabled: false,
-  }));
-  if (defaultAccountId.value !== 0 && !options.some(({ value }) => value === defaultAccountId.value)) {
+  }))
+  if (
+    defaultAccountId.value !== 0 &&
+    !options.some(({ value }) => value === defaultAccountId.value)
+  ) {
     options.unshift({
-      label: "目前的預設帳戶已無法使用",
+      label: '目前的預設帳戶已無法使用',
       value: defaultAccountId.value,
       disabled: true,
-    });
+    })
   }
-  options.unshift({ label: "不設定", value: 0, disabled: false });
-  return options;
-});
-const toast = useToast();
+  options.unshift({ label: '不設定', value: 0, disabled: false })
+  return options
+})
+const toast = useToast()
 
 watch(loadError, (description) => {
-  if (description) toast.add({ title: "載入帳戶失敗", description, color: "error" });
-});
+  if (description) toast.add({ title: '載入帳戶失敗', description, color: 'error' })
+})
 
 async function handleCreate() {
-  if (createDisabled.value) return;
+  if (createDisabled.value) return
   try {
     const account = await accountsStore.create({
       name: form.name.trim(),
       currency: form.currency.toUpperCase(),
       opening_balance: form.opening_balance,
       display_decimal_places: form.display_decimal_places,
-    });
-    if (!account) return;
-    form.name = "";
-    form.opening_balance = "0.00";
-    form.display_decimal_places = 2;
-    toast.add({ title: "帳戶已建立", color: "success" });
+    })
+    if (!account) return
+    form.name = ''
+    form.opening_balance = '0.00'
+    form.display_decimal_places = 2
+    toast.add({ title: '帳戶已建立', color: 'success' })
   } catch (error) {
     toast.add({
-      title: "無法建立帳戶",
+      title: '無法建立帳戶',
       description: error instanceof Error ? error.message : undefined,
-      color: "error",
-    });
+      color: 'error',
+    })
   }
 }
 
 async function changeDisplayDecimalPlaces(account: Account, digits: DisplayDecimalPlaces) {
-  if (digits === account.display_decimal_places) return;
+  if (digits === account.display_decimal_places) return
   try {
     if (await accountsStore.setDisplayDecimalPlaces(account.id, digits)) {
       toast.add({
-        title: "小數位數已更新",
+        title: '小數位數已更新',
         description: `已設定為 ${digits} 位小數。`,
-        color: "success",
-        icon: "i-lucide-decimals-arrow-right",
-      });
+        color: 'success',
+        icon: 'i-lucide-decimals-arrow-right',
+      })
     }
   } catch (error) {
     toast.add({
-      title: "無法更新顯示小數位數",
+      title: '無法更新顯示小數位數',
       description: error instanceof Error ? error.message : undefined,
-      color: "error",
-    });
+      color: 'error',
+    })
   }
 }
 
 async function changeDefaultAccount(value: number) {
-  if (value === defaultAccountId.value) return;
-  const accountId = value === 0 ? null : value;
+  if (value === defaultAccountId.value) return
+  const accountId = value === 0 ? null : value
   try {
     if (await auth.setDefaultAccount(accountId)) {
-      const name = activeAccounts.value.find(({ id }) => id === accountId)?.name;
+      const name = activeAccounts.value.find(({ id }) => id === accountId)?.name
       toast.add({
-        title: accountId === null ? "已清除預設帳戶" : "已變更預設帳戶",
+        title: accountId === null ? '已清除預設帳戶' : '已變更預設帳戶',
         description: name ? `預設帳戶已設為「${name}」。` : undefined,
-        color: "success",
-      });
+        color: 'success',
+      })
     }
   } catch (error) {
     toast.add({
-      title: "無法更新預設帳戶",
+      title: '無法更新預設帳戶',
       description: error instanceof Error ? error.message : undefined,
-      color: "error",
-    });
+      color: 'error',
+    })
   }
 }
 
 function updateCurrency(event: Event) {
-  const input = event.target as HTMLInputElement;
-  form.currency = input.value.toUpperCase();
-  input.value = form.currency;
+  const input = event.target as HTMLInputElement
+  form.currency = input.value.toUpperCase()
+  input.value = form.currency
 }
 
 onMounted(() => {
-  void accountsStore.load();
-});
+  void accountsStore.load()
+})
 </script>
 
 <template>
@@ -207,7 +210,7 @@ onMounted(() => {
           </UFormField>
           <div class="form-actions">
             <UButton type="submit" :ui="{ base: 'ks-btn' }" :disabled="createDisabled">
-              {{ isSubmitting ? "建立中…" : "建立帳戶" }}
+              {{ isSubmitting ? '建立中…' : '建立帳戶' }}
             </UButton>
           </div>
         </UForm>
@@ -223,7 +226,7 @@ onMounted(() => {
             :disabled="isLoading || isSubmitting || isUpdatingDisplay"
             @click="accountsStore.load()"
           >
-            {{ isLoading ? "載入中…" : loadError ? "重試載入" : "重新整理" }}
+            {{ isLoading ? '載入中…' : loadError ? '重試載入' : '重新整理' }}
           </button>
         </div>
         <p v-if="isUpdatingDisplay" class="muted" role="status">儲存顯示小數位數中…</p>
@@ -269,7 +272,7 @@ onMounted(() => {
                     @update:model-value="changeDisplayDecimalPlaces(account, $event)"
                   />
                 </td>
-                <td>{{ account.archived_at ? "已封存" : "使用中" }}</td>
+                <td>{{ account.archived_at ? '已封存' : '使用中' }}</td>
                 <td>
                   <RouterLink
                     :to="{ name: 'Transactions', query: { account_id: String(account.id) } }"

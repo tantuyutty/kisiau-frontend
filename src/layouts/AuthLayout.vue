@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MoveLeft } from "@lucide/vue";
+import { MoveLeft } from '@lucide/vue'
 </script>
 
 <template>

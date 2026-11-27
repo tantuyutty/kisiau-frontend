@@ -1,36 +1,36 @@
 <script setup lang="ts">
-import { onMounted, useTemplateRef, watch } from "vue";
-import { useScrollShadow } from "@nuxt/ui/composables/useScrollShadow";
-import { useAuthStore } from "@/stores/auth";
-import { useAccountsStore } from "@/stores/accounts";
-import { formatAmount } from "@/utils/finance-format";
+import { onMounted, useTemplateRef, watch } from 'vue'
+import { useScrollShadow } from '@nuxt/ui/composables/useScrollShadow'
+import { useAuthStore } from '@/stores/auth'
+import { useAccountsStore } from '@/stores/accounts'
+import { formatAmount } from '@/utils/finance-format'
 
-const auth = useAuthStore();
-const accounts = useAccountsStore();
-const accountScroller = useTemplateRef<HTMLDivElement>("accountScroller");
+const auth = useAuthStore()
+const accounts = useAccountsStore()
+const accountScroller = useTemplateRef<HTMLDivElement>('accountScroller')
 const { style: scrollShadowStyle } = useScrollShadow(accountScroller, {
-  orientation: "horizontal",
-});
+  orientation: 'horizontal',
+})
 
 watch(
   accountScroller,
   (scroller, _, onCleanup) => {
-    if (!scroller) return;
+    if (!scroller) return
 
     // Nuxt UI remeasures on scroll, not when the viewport or card widths change.
     const observer = new ResizeObserver(() => {
-      scroller.dispatchEvent(new Event("scroll"));
-    });
-    observer.observe(scroller);
-    if (scroller.firstElementChild) observer.observe(scroller.firstElementChild);
-    onCleanup(() => observer.disconnect());
+      scroller.dispatchEvent(new Event('scroll'))
+    })
+    observer.observe(scroller)
+    if (scroller.firstElementChild) observer.observe(scroller.firstElementChild)
+    onCleanup(() => observer.disconnect())
   },
-  { flush: "post" },
-);
+  { flush: 'post' },
+)
 
 onMounted(() => {
-  void accounts.load();
-});
+  void accounts.load()
+})
 </script>
 
 <template>

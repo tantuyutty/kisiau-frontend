@@ -1,48 +1,48 @@
 <script setup lang="ts">
-import { reactive, ref } from "vue";
-import { useRouter } from "vue-router";
-import { useToast } from "@nuxt/ui/composables/useToast";
-import { register } from "@/api/auth";
+import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useToast } from '@nuxt/ui/composables/useToast'
+import { register } from '@/api/auth'
 
-const router = useRouter();
+const router = useRouter()
 const form = reactive({
-  name: "",
-  email: "",
-  password: "",
-  password_confirmation: "",
-});
-const isLoading = ref(false);
-const errorMessage = ref("");
-const toast = useToast();
+  name: '',
+  email: '',
+  password: '',
+  password_confirmation: '',
+})
+const isLoading = ref(false)
+const errorMessage = ref('')
+const toast = useToast()
 
 const handleRegister = async () => {
-  if (isLoading.value) return;
+  if (isLoading.value) return
 
-  errorMessage.value = "";
+  errorMessage.value = ''
 
   if (form.password !== form.password_confirmation) {
-    errorMessage.value = "兩次輸入的密碼不一致。";
-    return;
+    errorMessage.value = '兩次輸入的密碼不一致。'
+    return
   }
 
-  isLoading.value = true;
+  isLoading.value = true
 
   try {
-    await register(form);
-    await router.push({ name: "Login" });
+    await register(form)
+    await router.push({ name: 'Login' })
 
     toast.add({
-      title: "註冊成功，請使用 Email 和密碼登入。",
-      description: "",
-      color: "success",
+      title: '註冊成功，請使用 Email 和密碼登入。',
+      description: '',
+      color: 'success',
       progress: false,
-    });
+    })
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : "註冊失敗，請稍後再試。";
+    errorMessage.value = error instanceof Error ? error.message : '註冊失敗，請稍後再試。'
   } finally {
-    isLoading.value = false;
+    isLoading.value = false
   }
-};
+}
 </script>
 
 <template>
@@ -107,7 +107,7 @@ const handleRegister = async () => {
       />
     </UFormField>
     <UButton type="submit" :ui="{ base: 'ks-btn' }" :disabled="isLoading" block>
-      {{ isLoading ? "註冊中..." : "註冊" }}
+      {{ isLoading ? '註冊中...' : '註冊' }}
     </UButton>
   </UForm>
 

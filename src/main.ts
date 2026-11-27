@@ -1,16 +1,16 @@
-import { createApp } from "vue";
-import { createPinia } from "pinia";
-import ui from "@nuxt/ui/vue-plugin";
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import ui from '@nuxt/ui/vue-plugin'
 
-import App from "./App.vue";
-import router from "./router";
+import App from './App.vue'
+import router from './router'
 
-import "./styles/globals.css";
+import './styles/globals.css'
 
-const app = createApp(App);
+const app = createApp(App)
 
-app.use(createPinia());
-app.use(router);
-app.use(ui);
+app.use(createPinia())
+app.use(router)
+app.use(ui)
 
-app.mount("#app");
+app.mount('#app')

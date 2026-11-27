@@ -1,71 +1,71 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from "vue";
-import { useRoute } from "vue-router";
-import { storeToRefs } from "pinia";
-import { useToast } from "@nuxt/ui/composables/useToast";
-import { type CreateTransaction, type Transaction } from "@/api/finance";
-import { useAccountsStore } from "@/stores/accounts";
-import { useAuthStore } from "@/stores/auth";
-import { useTransactionsStore } from "@/stores/transactions";
-import { financeSelectUi } from "@/styles/finance-select";
-import { formatLocalDateTime, toLocalDateTimeInputValue } from "@/utils/date-time";
-import { formatAmount } from "@/utils/finance-format";
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { storeToRefs } from 'pinia'
+import { useToast } from '@nuxt/ui/composables/useToast'
+import { type CreateTransaction, type Transaction } from '@/api/finance'
+import { useAccountsStore } from '@/stores/accounts'
+import { useAuthStore } from '@/stores/auth'
+import { useTransactionsStore } from '@/stores/transactions'
+import { financeSelectUi } from '@/styles/finance-select'
+import { formatLocalDateTime, toLocalDateTimeInputValue } from '@/utils/date-time'
+import { formatAmount } from '@/utils/finance-format'
 
-const route = useRoute();
-const accountsStore = useAccountsStore();
-const auth = useAuthStore();
-const transactionsStore = useTransactionsStore();
+const route = useRoute()
+const accountsStore = useAccountsStore()
+const auth = useAuthStore()
+const transactionsStore = useTransactionsStore()
 const {
   accounts,
   activeAccounts,
   hasLoaded: accountsHasLoaded,
   isLoading: accountsLoading,
   loadError: accountsError,
-} = storeToRefs(accountsStore);
+} = storeToRefs(accountsStore)
 const {
   transactions,
   hasLoaded: transactionsHasLoaded,
   isLoading: transactionsLoading,
   loadError: transactionsError,
   isCreating: submitting,
-} = storeToRefs(transactionsStore);
-const createError = ref("");
-const toast = useToast();
+} = storeToRefs(transactionsStore)
+const createError = ref('')
+const toast = useToast()
 
-const accountsById = computed(() => new Map(accounts.value.map((account) => [account.id, account])));
+const accountsById = computed(() => new Map(accounts.value.map((account) => [account.id, account])))
 const transactionKinds = [
-  { label: "收入", value: "income" },
-  { label: "支出", value: "expense" },
-  { label: "轉帳", value: "transfer" },
-] satisfies { label: string; value: Transaction["type"] }[];
-const allAccountsFilter = "all";
+  { label: '收入', value: 'income' },
+  { label: '支出', value: 'expense' },
+  { label: '轉帳', value: 'transfer' },
+] satisfies { label: string; value: Transaction['type'] }[]
+const allAccountsFilter = 'all'
 const sourceOptions = computed(() =>
   activeAccounts.value.map(({ id }) => ({ label: accountLabel(id), value: String(id) })),
-);
+)
 
 function queryAccountId(value: unknown) {
-  return typeof value === "string" &&
+  return typeof value === 'string' &&
     /^[1-9]\d*$/.test(value) &&
     Number.isSafeInteger(Number(value))
     ? value
-    : allAccountsFilter;
+    : allAccountsFilter
 }
 
-const filterAccount = ref(queryAccountId(route.query.account_id));
+const filterAccount = ref(queryAccountId(route.query.account_id))
 const filteredAccountId = computed(() =>
   filterAccount.value === allAccountsFilter ? undefined : Number(filterAccount.value),
-);
+)
 const filterOptions = computed(() => {
-  const options = [{ label: "所有帳戶", value: allAccountsFilter }];
-  const id = filteredAccountId.value;
+  const options = [{ label: '所有帳戶', value: allAccountsFilter }]
+  const id = filteredAccountId.value
   if (id !== undefined && !accountsById.value.has(id)) {
-    options.push({ label: accountLabel(id), value: filterAccount.value });
+    options.push({ label: accountLabel(id), value: filterAccount.value })
   }
   for (const account of accounts.value) {
-    options.push({ label: accountLabel(account.id), value: String(account.id) });
+    options.push({ label: accountLabel(account.id), value: String(account.id) })
   }
-  return options;
-});
+  return options
+})
 const formDisabled = computed(
   () =>
     !accountsHasLoaded.value ||
@@ -73,136 +73,136 @@ const formDisabled = computed(
     !!accountsError.value ||
     submitting.value ||
     activeAccounts.value.length === 0,
-);
+)
 const form = reactive({
-  kind: "expense" as Transaction["type"],
-  accountId: "",
-  destinationId: "",
-  amount: "",
-  category: "",
-  title: "",
-  description: "",
+  kind: 'expense' as Transaction['type'],
+  accountId: '',
+  destinationId: '',
+  amount: '',
+  category: '',
+  title: '',
+  description: '',
   occurredAt: toLocalDateTimeInputValue(new Date()),
-});
+})
 
 const selectedAccountId = computed({
   get: () => {
-    if (form.accountId) return form.accountId;
-    const defaultId = auth.user?.default_account_id;
-    return activeAccounts.value.some((account) => account.id === defaultId) ? String(defaultId) : "";
+    if (form.accountId) return form.accountId
+    const defaultId = auth.user?.default_account_id
+    return activeAccounts.value.some((account) => account.id === defaultId) ? String(defaultId) : ''
   },
   set: (value: string) => {
-    form.accountId = value;
+    form.accountId = value
   },
-});
+})
 
 const source = computed(() =>
   activeAccounts.value.find((account) => String(account.id) === selectedAccountId.value),
-);
+)
 const destinations = computed(() =>
   activeAccounts.value.filter(
     (account) =>
       source.value && account.id !== source.value.id && account.currency === source.value.currency,
   ),
-);
+)
 const destinationOptions = computed(() =>
   destinations.value.map(({ id }) => ({ label: accountLabel(id), value: String(id) })),
-);
+)
 
 watch([() => form.kind, selectedAccountId, destinations], () => {
   if (
-    form.kind !== "transfer" ||
+    form.kind !== 'transfer' ||
     !destinations.value.some((account) => String(account.id) === form.destinationId)
   ) {
-    form.destinationId = "";
+    form.destinationId = ''
   }
-});
+})
 watch(
   () => route.query.account_id,
   (value) => {
-    filterAccount.value = queryAccountId(value);
+    filterAccount.value = queryAccountId(value)
   },
-);
+)
 watch(filterAccount, () => {
-  void transactionsStore.load(filteredAccountId.value);
-});
+  void transactionsStore.load(filteredAccountId.value)
+})
 
 function errorText(error: unknown) {
-  return error instanceof Error ? error.message : "請稍後再試。";
+  return error instanceof Error ? error.message : '請稍後再試。'
 }
 
 onMounted(() => {
-  void accountsStore.load();
-  void transactionsStore.load(filteredAccountId.value);
-});
+  void accountsStore.load()
+  void transactionsStore.load(filteredAccountId.value)
+})
 
 async function submit() {
-  if (formDisabled.value) return;
-  createError.value = "";
-  const amount = form.amount.trim();
+  if (formDisabled.value) return
+  createError.value = ''
+  const amount = form.amount.trim()
   if (!/^\d{1,13}(?:\.\d{1,2})?$/.test(amount) || !/[1-9]/.test(amount)) {
-    createError.value = "請輸入大於零的金額，整數最多 13 位，小數最多 2 位。";
-    return;
+    createError.value = '請輸入大於零的金額，整數最多 13 位，小數最多 2 位。'
+    return
   }
   if (
     !source.value ||
-    (form.kind === "transfer" &&
+    (form.kind === 'transfer' &&
       !destinations.value.some((account) => String(account.id) === form.destinationId))
   ) {
-    createError.value = "請選擇有效的帳戶。";
-    return;
+    createError.value = '請選擇有效的帳戶。'
+    return
   }
-  if (form.kind !== "transfer" && !form.category.trim()) {
-    createError.value = "請輸入分類。";
-    return;
+  if (form.kind !== 'transfer' && !form.category.trim()) {
+    createError.value = '請輸入分類。'
+    return
   }
-  const date = new Date(form.occurredAt);
+  const date = new Date(form.occurredAt)
   if (Number.isNaN(date.getTime())) {
-    createError.value = "請選擇有效的交易時間。";
-    return;
+    createError.value = '請選擇有效的交易時間。'
+    return
   }
   const details: CreateTransaction = {
     account_id: source.value.id,
-    amount: form.kind === "income" ? amount : `-${amount}`,
+    amount: form.kind === 'income' ? amount : `-${amount}`,
     occurred_at: date.toISOString(),
-  };
-  if (form.kind === "transfer") details.destination_account_id = Number(form.destinationId);
-  if (form.category.trim()) details.category = form.category.trim();
-  if (form.title.trim()) details.title = form.title.trim();
-  if (form.description.trim()) details.description = form.description.trim();
+  }
+  if (form.kind === 'transfer') details.destination_account_id = Number(form.destinationId)
+  if (form.category.trim()) details.category = form.category.trim()
+  if (form.title.trim()) details.title = form.title.trim()
+  if (form.description.trim()) details.description = form.description.trim()
 
   try {
-    const transaction = await transactionsStore.create(details);
-    if (!transaction) return;
+    const transaction = await transactionsStore.create(details)
+    if (!transaction) return
     Object.assign(form, {
-      kind: "expense",
-      accountId: "",
-      destinationId: "",
-      amount: "",
-      category: "",
-      title: "",
-      description: "",
+      kind: 'expense',
+      accountId: '',
+      destinationId: '',
+      amount: '',
+      category: '',
+      title: '',
+      description: '',
       occurredAt: toLocalDateTimeInputValue(new Date()),
-    });
-    toast.add({ title: "交易已新增。", color: "success" });
+    })
+    toast.add({ title: '交易已新增。', color: 'success' })
   } catch (error) {
     toast.add({
-      title: "無法新增交易",
+      title: '無法新增交易',
       description: errorText(error),
-      color: "error",
-    });
+      color: 'error',
+    })
   }
 }
 
 function accountLabel(id: number) {
-  const account = accountsById.value.get(id);
+  const account = accountsById.value.get(id)
   return account
-    ? `${account.name} (${account.currency})${account.archived_at ? "（已封存）" : ""}`
-    : `帳戶 #${id}`;
+    ? `${account.name} (${account.currency})${account.archived_at ? '（已封存）' : ''}`
+    : `帳戶 #${id}`
 }
 
-function kindLabel(type: Transaction["type"]) {
-  return type === "income" ? "收入" : type === "expense" ? "支出" : "轉帳";
+function kindLabel(type: Transaction['type']) {
+  return type === 'income' ? '收入' : type === 'expense' ? '支出' : '轉帳'
 }
 </script>
 
@@ -343,7 +343,7 @@ function kindLabel(type: Transaction["type"]) {
                 formDisabled || (form.kind === 'transfer' && (!source || destinations.length === 0))
               "
             >
-              {{ submitting ? "新增中…" : "新增交易" }}
+              {{ submitting ? '新增中…' : '新增交易' }}
             </UButton>
           </div>
         </UForm>
@@ -372,11 +372,7 @@ function kindLabel(type: Transaction["type"]) {
         </p>
         <div v-else-if="transactionsError" class="error-alert" role="alert">
           {{ transactionsError }}
-          <button
-            type="button"
-            class="ks-btn"
-            @click="transactionsStore.load(filteredAccountId)"
-          >
+          <button type="button" class="ks-btn" @click="transactionsStore.load(filteredAccountId)">
             重新載入交易
           </button>
         </div>
@@ -404,11 +400,16 @@ function kindLabel(type: Transaction["type"]) {
                     → {{ accountLabel(transaction.destination_account_id) }}</template
                   >
                 </td>
-                <td>{{ transaction.title || "—" }}</td>
-                <td>{{ transaction.category || "—" }}</td>
-                <td>{{ transaction.description || "—" }}</td>
+                <td>{{ transaction.title || '—' }}</td>
+                <td>{{ transaction.category || '—' }}</td>
+                <td>{{ transaction.description || '—' }}</td>
                 <td class="amount">
-                  {{ formatAmount(transaction.amount, accountsById.get(transaction.account_id)?.display_decimal_places) }}
+                  {{
+                    formatAmount(
+                      transaction.amount,
+                      accountsById.get(transaction.account_id)?.display_decimal_places,
+                    )
+                  }}
                 </td>
               </tr>
             </tbody>

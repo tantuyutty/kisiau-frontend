@@ -1,39 +1,39 @@
 <script setup lang="ts">
-import { reactive, ref } from "vue";
-import { useRouter, useRoute } from "vue-router";
-import { useAuthStore } from "@/stores/auth";
-import * as z from "zod";
-import type { FormSubmitEvent } from "@nuxt/ui";
+import { reactive, ref } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import * as z from 'zod'
+import type { FormSubmitEvent } from '@nuxt/ui'
 
-const auth = useAuthStore();
-const router = useRouter();
-const route = useRoute();
+const auth = useAuthStore()
+const router = useRouter()
+const route = useRoute()
 
 const schema = z.object({
-  email: z.string().trim().pipe(z.email("請輸入有效的 Email")),
-  password: z.string().min(1, "請輸入密碼"),
-});
+  email: z.string().trim().pipe(z.email('請輸入有效的 Email')),
+  password: z.string().min(1, '請輸入密碼'),
+})
 
-type Schema = z.output<typeof schema>;
+type Schema = z.output<typeof schema>
 
 const state = reactive<z.input<typeof schema>>({
-  email: "",
-  password: "",
-});
+  email: '',
+  password: '',
+})
 
-const errorMessage = ref("");
+const errorMessage = ref('')
 
 async function handleLogin(event: FormSubmitEvent<Schema>) {
-  errorMessage.value = "";
+  errorMessage.value = ''
 
   try {
-    await auth.signIn(event.data);
+    await auth.signIn(event.data)
 
     const redirectPath =
-      typeof route.query.redirect === "string" ? route.query.redirect : "/dashboard";
-    await router.replace(redirectPath);
+      typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
+    await router.replace(redirectPath)
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : "登入失敗，請檢查帳號密碼";
+    errorMessage.value = error instanceof Error ? error.message : '登入失敗，請檢查帳號密碼'
   }
 }
 </script>
@@ -43,7 +43,7 @@ async function handleLogin(event: FormSubmitEvent<Schema>) {
 
   <!-- 錯誤訊息提示區 -->
   <div v-if="errorMessage || route.query.session_error === '1'" class="error-alert" role="alert">
-    {{ errorMessage || "無法確認登入狀態，請稍後再試。" }}
+    {{ errorMessage || '無法確認登入狀態，請稍後再試。' }}
   </div>
 
   <UForm
@@ -76,7 +76,7 @@ async function handleLogin(event: FormSubmitEvent<Schema>) {
     </UFormField>
 
     <UButton class="login-btn" type="submit" :loading="loading" block :ui="{ base: 'ks-btn' }">
-      {{ loading ? "登入中..." : "登入" }}
+      {{ loading ? '登入中...' : '登入' }}
     </UButton>
   </UForm>
 

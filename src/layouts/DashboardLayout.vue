@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, useTemplateRef, watch } from "vue";
-import { useRouter } from "vue-router";
-import { useToast } from "@nuxt/ui/composables/useToast";
-import { useAuthStore } from "@/stores/auth";
+import { ref, useTemplateRef, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { useToast } from '@nuxt/ui/composables/useToast'
+import { useAuthStore } from '@/stores/auth'
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -15,80 +15,80 @@ import {
   UserRound,
   Wallet,
   X,
-} from "@lucide/vue";
+} from '@lucide/vue'
 
 const navItems = [
-  { name: "Overview", label: "總覽", icon: House },
-  { name: "Accounts", label: "帳戶", icon: Wallet },
-  { name: "Transactions", label: "交易", icon: ArrowLeftRight },
-] as const;
+  { name: 'Overview', label: '總覽', icon: House },
+  { name: 'Accounts', label: '帳戶', icon: Wallet },
+  { name: 'Transactions', label: '交易', icon: ArrowLeftRight },
+] as const
 
-const dashboardThemeKey = "kisiau-dashboard-theme";
+const dashboardThemeKey = 'kisiau-dashboard-theme'
 
 function readDashboardTheme(): boolean {
   try {
-    return window.localStorage.getItem(dashboardThemeKey) === "dark";
+    return window.localStorage.getItem(dashboardThemeKey) === 'dark'
   } catch {
-    return false;
+    return false
   }
 }
 
-const auth = useAuthStore();
-const router = useRouter();
-const mobileNavOpen = ref(false);
-const mobileNav = useTemplateRef<HTMLElement>("mobileNav");
-const isLoggingOut = ref(false);
-const isDark = ref(readDashboardTheme());
-const toast = useToast();
+const auth = useAuthStore()
+const router = useRouter()
+const mobileNavOpen = ref(false)
+const mobileNav = useTemplateRef<HTMLElement>('mobileNav')
+const isLoggingOut = ref(false)
+const isDark = ref(readDashboardTheme())
+const toast = useToast()
 
 function toggleDashboardTheme(): void {
-  isDark.value = !isDark.value;
+  isDark.value = !isDark.value
   try {
-    window.localStorage.setItem(dashboardThemeKey, isDark.value ? "dark" : "light");
+    window.localStorage.setItem(dashboardThemeKey, isDark.value ? 'dark' : 'light')
   } catch {
     // Keep the in-memory preference when browser storage is unavailable.
   }
 }
 
 watch(mobileNavOpen, (open, _, onCleanup) => {
-  if (!open) return;
+  if (!open) return
 
-  const viewport = window.matchMedia("(max-width: 700px)");
+  const viewport = window.matchMedia('(max-width: 700px)')
   const closeOnDesktop = ({ matches }: MediaQueryListEvent) => {
-    if (!matches) mobileNavOpen.value = false;
-  };
-  viewport.addEventListener("change", closeOnDesktop);
-  onCleanup(() => viewport.removeEventListener("change", closeOnDesktop));
-});
+    if (!matches) mobileNavOpen.value = false
+  }
+  viewport.addEventListener('change', closeOnDesktop)
+  onCleanup(() => viewport.removeEventListener('change', closeOnDesktop))
+})
 
 function restoreMobileNavFocus(event: Event) {
-  const button = mobileNav.value?.querySelector("button");
-  if (!button?.getClientRects().length) return;
+  const button = mobileNav.value?.querySelector('button')
+  if (!button?.getClientRects().length) return
 
-  event.preventDefault();
-  button.focus();
+  event.preventDefault()
+  button.focus()
 }
 
 const handleLogout = async () => {
-  if (isLoggingOut.value) return;
+  if (isLoggingOut.value) return
 
-  isLoggingOut.value = true;
+  isLoggingOut.value = true
 
   try {
-    await auth.signOut();
-    await router.replace({ name: "Login" });
+    await auth.signOut()
+    await router.replace({ name: 'Login' })
 
-    toast.add({ title: "已成功登出", description: "", color: "success", progress: false });
+    toast.add({ title: '已成功登出', description: '', color: 'success', progress: false })
   } catch (error) {
     toast.add({
-      title: "登出失敗",
-      description: error instanceof Error ? error.message : "請稍後再試。",
-      color: "error",
-    });
+      title: '登出失敗',
+      description: error instanceof Error ? error.message : '請稍後再試。',
+      color: 'error',
+    })
   } finally {
-    isLoggingOut.value = false;
+    isLoggingOut.value = false
   }
-};
+}
 </script>
 
 <template>
@@ -212,7 +212,7 @@ const handleLogout = async () => {
               @click="handleLogout"
             >
               <LogOut class="nav-icon" :size="20" aria-hidden="true" />
-              <span class="nav-label">{{ isLoggingOut ? "登出中..." : "登出" }}</span>
+              <span class="nav-label">{{ isLoggingOut ? '登出中...' : '登出' }}</span>
             </button>
           </div>
         </div>
@@ -261,7 +261,7 @@ const handleLogout = async () => {
 }
 
 .dashboard-layout > :deep(.dashboard-resize-handle)::after {
-  content: "";
+  content: '';
   width: 2px;
   height: 32px;
   border-radius: 2px;
@@ -304,7 +304,7 @@ const handleLogout = async () => {
   text-align: center;
 }
 
-.theme-toggle[aria-pressed="true"] {
+.theme-toggle[aria-pressed='true'] {
   background-color: var(--ui-bg-elevated);
 }
 
@@ -342,7 +342,7 @@ main {
 }
 
 @media (width > 700px) {
-  .dashboard-layout > :deep(.dashboard-sidebar[data-collapsed="true"]) {
+  .dashboard-layout > :deep(.dashboard-sidebar[data-collapsed='true']) {
     .nav-btn,
     .logout-btn,
     .sidebar-collapse {

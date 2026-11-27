@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { useAuthStore } from "@/stores/auth";
+import { ref } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 
-const auth = useAuthStore();
-const errorMessage = ref("");
+const auth = useAuthStore()
+const errorMessage = ref('')
 </script>
 
 <template>

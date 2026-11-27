@@ -34,7 +34,9 @@
   cursor: pointer;
 }
 
-:global(.finance-select-option:not([data-disabled]):is(:hover, :focus-visible, [data-highlighted])) {
+:global(
+  .finance-select-option:not([data-disabled]):is(:hover, :focus-visible, [data-highlighted])
+) {
   background-color: light-dark(#e7e7e7, var(--ui-bg-accented));
   outline: 0px;
 }
