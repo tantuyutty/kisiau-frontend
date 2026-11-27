@@ -42,7 +42,7 @@ jobs:
         run: pnpm format:check
 
       - name: Type check
-        run: pnpm typecheck
+        run: pnpm type-check
 
       - name: Build
         run: pnpm build
