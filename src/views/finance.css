@@ -111,3 +111,24 @@
     max-width: 520px;
   }
 }
+
+.transaction-actions {
+  white-space: nowrap;
+}
+
+.transaction-action-button {
+  display: inline-grid;
+  place-items: center;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.delete-transaction-button {
+  color: #b91c1c;
+}
+
+.transaction-action-button:disabled {
+  cursor: not-allowed;
+}
