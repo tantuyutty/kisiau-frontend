@@ -85,7 +85,7 @@ The Vite proxy is development-only. Production must reverse-proxy `/api` and `/s
 
 ### Dashboard appearance
 
-In the Dashboard sidebar (inside the navigation menu on mobile), open **個人設置 → 設置** and choose **System**, **Light**, or **Dark** under **主題**. **System** is the default and follows device appearance changes; **Light** and **Dark** override it. VueUse saves the choice in this browser and the theme applies only to Dashboard routes and their overlays. The landing, login, and registration pages stay light.
+In the Dashboard sidebar (inside the navigation menu on mobile), open **個人設置 → 設置** and choose **System**, **Light**, or **Dark** under **主題**. **System** follows device appearance by default; **Light** and **Dark** override it. VueUse saves the choice in this browser. The dashboard and its menus use the selected appearance. Toasts follow the current route and remain visible during navigation; the landing, login, and registration pages and their notifications stay light.
 
 ### Accounts and transactions
 

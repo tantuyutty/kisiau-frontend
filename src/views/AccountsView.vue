@@ -5,6 +5,7 @@ import { useToast } from '@nuxt/ui/composables/useToast'
 import type { Account, DisplayDecimalPlaces } from '@/api/finance'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
+import { buttonUi } from '@/styles/button'
 import { SelectUi } from '@/styles/select'
 import { formatAmount } from '@/utils/finance-format'
 
@@ -141,13 +142,12 @@ onMounted(() => {
 
     <section class="mb-6 max-w-80" aria-labelledby="default-account-title">
       <h2 id="default-account-title">預設帳戶</h2>
-      <p id="default-account-description" class="muted">新增交易時會自動預選這個帳戶。</p>
+      <p id="default-account-description" class="text-muted">新增交易時會自動預選這個帳戶。</p>
       <USelect
-        class="ks-input mt-2 w-full"
+        class="mt-2 w-full"
         aria-labelledby="default-account-title"
         aria-describedby="default-account-description"
         portal="#dashboard"
-        :ui="SelectUi"
         :items="defaultAccountOptions"
         :model-value="defaultAccountId"
         :disabled="!hasLoaded || isLoading || !!loadError || auth.isUpdatingDefaultAccount"
@@ -159,7 +159,7 @@ onMounted(() => {
     <div class="finance-columns">
       <section class="finance-panel" aria-labelledby="create-account-title">
         <h2 id="create-account-title">新增帳戶</h2>
-        <p class="muted">設定帳戶的幣別、期初餘額和顯示小數位數。</p>
+        <p class="text-muted">設定帳戶的幣別、期初餘額和顯示小數位數。</p>
         <UForm
           class="finance-form"
           :state="form"
@@ -171,7 +171,6 @@ onMounted(() => {
             <UInput
               v-model.trim="form.name"
               class="w-full"
-              :ui="{ base: 'ks-input' }"
               maxlength="255"
               required
             />
@@ -180,7 +179,6 @@ onMounted(() => {
             <UInput
               :model-value="form.currency"
               class="w-full"
-              :ui="{ base: 'ks-input' }"
               maxlength="3"
               pattern="[A-Z]{3}"
               required
@@ -191,7 +189,6 @@ onMounted(() => {
             <UInput
               v-model="form.opening_balance"
               class="w-full"
-              :ui="{ base: 'ks-input' }"
               inputmode="decimal"
               pattern="-?[0-9]{1,13}(\.[0-9]{1,2})?"
               required
@@ -201,14 +198,13 @@ onMounted(() => {
             <USelect
               id="new-account-decimal-places"
               v-model="form.display_decimal_places"
-              class="ks-input w-full"
+              class="w-full"
               portal="#dashboard"
-              :ui="SelectUi"
               :items="displayDecimalOptions"
             />
           </UFormField>
           <div class="form-actions">
-            <UButton type="submit" :ui="{ base: 'ks-btn' }" :disabled="createDisabled">
+            <UButton type="submit" color="neutral" :ui="buttonUi" :disabled="createDisabled">
               {{ isSubmitting ? '建立中…' : '建立帳戶' }}
             </UButton>
           </div>
@@ -218,7 +214,7 @@ onMounted(() => {
       <section class="finance-panel" aria-labelledby="account-list-title">
         <h2 id="account-list-title">帳戶列表</h2>
         <div class="filter-row">
-          <p class="muted">包含已封存的帳戶。</p>
+          <p class="text-muted">包含已封存的帳戶。</p>
           <button
             class="ks-btn"
             type="button"
@@ -228,8 +224,8 @@ onMounted(() => {
             {{ isLoading ? '載入中…' : loadError ? '重試載入' : '重新整理' }}
           </button>
         </div>
-        <p v-if="isUpdatingDisplay" class="muted" role="status">儲存顯示小數位數中…</p>
-        <p v-if="isLoading && !hasLoaded" class="muted" role="status">載入帳戶中…</p>
+        <p v-if="isUpdatingDisplay" class="text-muted" role="status">儲存顯示小數位數中…</p>
+        <p v-if="isLoading && !hasLoaded" class="text-muted" role="status">載入帳戶中…</p>
         <p v-else-if="hasLoaded && accounts.length === 0 && !loadError" class="empty-state">
           尚無帳戶，請先建立帳戶再記錄交易。
         </p>
@@ -258,11 +254,9 @@ onMounted(() => {
                 </td>
                 <td>
                   <USelect
-                    class="ks-input"
                     :aria-label="`${account.name}的顯示小數位數`"
                     portal="#dashboard"
                     :ui="{
-                      ...SelectUi,
                       content: `${SelectUi.content} w-max min-w-(--reka-select-trigger-width)`,
                     }"
                     :items="displayDecimalOptions"

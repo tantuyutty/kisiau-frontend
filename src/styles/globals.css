@@ -88,15 +88,3 @@
 .page-title {
   @apply text-3xl font-bold;
 }
-
-#dashboard {
-  color-scheme: light;
-}
-
-#dashboard.dark {
-  color-scheme: dark;
-}
-
-#dashboard-content {
-  @apply md:ks-shadow;
-}

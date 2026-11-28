@@ -53,6 +53,7 @@ describe('App', () => {
   })
 
   it('keeps the profile visible and shows an error toast when logout fails', async () => {
+    systemColor.matches = true
     fetchMock.mockImplementation(async (input) => {
       switch (String(input)) {
         case '/api/user':
@@ -97,6 +98,7 @@ describe('App', () => {
 
     await vi.waitFor(() => {
       const toast = document.querySelector('ol[data-slot="viewport"]')
+      expect(toast?.closest('.dark')).not.toBeNull()
       expect(toast?.querySelector('[data-slot="title"]')?.textContent).toBe('登出失敗')
       expect(toast?.querySelector('[data-slot="description"]')?.textContent).toBe(
         '暫時無法登出，請稍後再試。',
@@ -106,6 +108,13 @@ describe('App', () => {
     expect(router.currentRoute.value.name).toBe('Profile')
     expect(useAuthStore(pinia).user).toEqual(user)
     expect(logout?.attributes('disabled')).toBeUndefined()
+
+    await router.push({ name: 'Landing' })
+    await flushPromises()
+
+    const toast = document.querySelector('ol[data-slot="viewport"] [data-slot="title"]')
+    expect(toast?.textContent).toBe('登出失敗')
+    expect(toast?.closest('.dark')).toBeNull()
   })
 
   it('follows system appearance only while the System theme is selected', async () => {

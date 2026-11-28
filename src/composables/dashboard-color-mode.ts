@@ -13,7 +13,7 @@ const [provideDashboardColorMode, injectDashboardColorMode] = createInjectionSta
         write: (value) => value,
       },
     }),
-    // App binds the resolved mode to the dashboard route, not to <html>.
+    // The dashboard and toast viewport apply the resolved mode, not <html>.
     onChanged: () => {},
   }),
 )
