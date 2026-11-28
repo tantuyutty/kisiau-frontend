@@ -96,7 +96,7 @@ const handleLogout = async () => {
       :default-size="220"
       :min-size="168"
       :max-size="360"
-      :collapsed-size="64"
+      :collapsed-size="54"
       class="dashboard-sidebar"
       role="navigation"
       aria-label="後台導覽"
@@ -135,16 +135,17 @@ const handleLogout = async () => {
 
       <template #default="{ collapsed }">
         <div class="nav-primary">
-          <RouterLink
+          <UButton
+            :to="{ name: item.name }"
             v-for="item in navItems"
             :key="item.name"
-            class="ks-btn nav-btn"
-            :to="{ name: item.name }"
+            class="nav-btn"
+            :label="item.label"
+            :icon="item.icon"
             :title="collapsed ? item.label : undefined"
+            :ui="{ ...buttonUi, label: collapsed ? 'sr-only' : undefined }"
           >
-            <component :is="item.icon" class="nav-icon" :size="20" aria-hidden="true" />
-            <span class="nav-label">{{ item.label }}</span>
-          </RouterLink>
+          </UButton>
         </div>
       </template>
 
