@@ -50,17 +50,26 @@ const routes = [
       {
         path: 'profile',
         name: 'Profile',
+        meta: { breadcrumb: '個人資料' },
         component: () => import('@/views/ProfileView.vue'),
       },
       {
         path: 'accounts',
         name: 'Accounts',
+        meta: { breadcrumb: '帳戶' },
         component: () => import('@/views/AccountsView.vue'),
       },
       {
         path: 'transactions',
         name: 'Transactions',
+        meta: { breadcrumb: '交易' },
         component: () => import('@/views/TransactionsView.vue'),
+      },
+      {
+        path: 'settings',
+        name: 'Settings',
+        meta: { breadcrumb: '設定' },
+        component: () => import('@/views/SettingsView.vue'),
       },
     ],
   },

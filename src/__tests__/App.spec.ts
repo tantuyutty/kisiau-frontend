@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import type {} from 'vitest/jsdom'
 
 const user = { id: 7, name: 'Session User', email: 'session@example.test' }
 const fetchMock = vi.fn<typeof fetch>()
 const cleanup: Array<() => void> = []
+const themeKey = 'kisiau-dashboard-theme'
+let systemColor: EventTarget & { matches: boolean }
 
 beforeEach(() => {
   vi.resetModules()
@@ -11,11 +14,15 @@ beforeEach(() => {
   document.cookie = 'XSRF-TOKEN=test-csrf; path=/'
   fetchMock.mockReset()
   vi.stubGlobal('fetch', fetchMock)
+  vi.stubGlobal('localStorage', jsdom.window.localStorage)
+  systemColor = Object.assign(new EventTarget(), { matches: false })
+  vi.stubGlobal('matchMedia', () => systemColor)
 })
 
 afterEach(() => {
   cleanup.splice(0).forEach((dispose) => dispose())
   document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/'
+  window.localStorage.removeItem(themeKey)
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -68,6 +75,7 @@ describe('App', () => {
       ])
     const pinia = createPinia()
     const wrapper = mount(App, {
+      attachTo: document.body,
       global: { plugins: [pinia, router] },
     })
     cleanup.push(() => {
@@ -78,12 +86,17 @@ describe('App', () => {
     await flushPromises()
 
     expect(wrapper.get('main').text()).toContain(user.email)
-    const logout = wrapper.get('button.logout-btn')
-    await logout.trigger('click')
+    const settings = wrapper.findAll('button').find((button) => button.text() === '個人設置')
+    expect(settings).toBeDefined()
+    await settings?.trigger('click')
+    const popover = wrapper.get('[role="dialog"][aria-label="個人設置"]')
+    const logout = popover.findAll('button').find((button) => button.text() === '登出')
+    expect(logout).toBeDefined()
+    await logout?.trigger('click')
     await flushPromises()
 
     await vi.waitFor(() => {
-      const toast = document.querySelector('[data-slot="viewport"]')
+      const toast = document.querySelector('ol[data-slot="viewport"]')
       expect(toast?.querySelector('[data-slot="title"]')?.textContent).toBe('登出失敗')
       expect(toast?.querySelector('[data-slot="description"]')?.textContent).toBe(
         '暫時無法登出，請稍後再試。',
@@ -92,6 +105,66 @@ describe('App', () => {
     expect(wrapper.get('main').text()).toContain(user.email)
     expect(router.currentRoute.value.name).toBe('Profile')
     expect(useAuthStore(pinia).user).toEqual(user)
-    expect(logout.attributes('disabled')).toBeUndefined()
+    expect(logout?.attributes('disabled')).toBeUndefined()
+  })
+
+  it('follows system appearance only while the System theme is selected', async () => {
+    window.history.replaceState({}, '', '/dashboard/settings')
+    window.localStorage.setItem(themeKey, 'system')
+    vi.stubGlobal('Storage', jsdom.window.Storage)
+    fetchMock.mockImplementation(async () => Response.json(user))
+    systemColor.matches = true
+    const [{ default: App }, { default: router }, { createPinia }] = await Promise.all([
+      import('@/App.vue'),
+      import('@/router'),
+      import('pinia'),
+    ])
+    const wrapper = mount(App, {
+      attachTo: document.body,
+      global: { plugins: [createPinia(), router] },
+    })
+    cleanup.push(() => {
+      wrapper.unmount()
+      router.options.history.destroy()
+    })
+    await router.isReady()
+    await flushPromises()
+
+    const setSystemDark = async (matches: boolean) => {
+      systemColor.matches = matches
+      systemColor.dispatchEvent(Object.assign(new Event('change'), { matches }))
+      await flushPromises()
+    }
+    const radio = (value: string) => wrapper.get(`[role="radio"][value="${value}"]`)
+    const dashboard = wrapper.get('#dashboard')
+    expect(dashboard.classes()).toContain('dark')
+
+    expect(radio('auto').attributes('aria-checked')).toBe('true')
+
+    await setSystemDark(false)
+    expect(dashboard.classes()).not.toContain('dark')
+    await radio('light').trigger('click')
+    await setSystemDark(true)
+    expect(dashboard.classes()).not.toContain('dark')
+
+    await radio('dark').trigger('click')
+    await setSystemDark(false)
+    expect(dashboard.classes()).toContain('dark')
+    expect(window.localStorage.getItem(themeKey)).toBe('dark')
+
+    await radio('auto').trigger('click')
+    expect(dashboard.classes()).not.toContain('dark')
+    expect(window.localStorage.getItem(themeKey)).toBe('auto')
+    await setSystemDark(true)
+    expect(dashboard.classes()).toContain('dark')
+
+    await router.push({ name: 'Profile' })
+    await flushPromises()
+    expect(wrapper.get('#dashboard').classes()).toContain('dark')
+    expect(wrapper.get('main').text()).toContain(user.email)
+
+    await router.push({ name: 'Landing' })
+    await flushPromises()
+    expect(wrapper.get('main').element.closest('.dark')).toBeNull()
   })
 })

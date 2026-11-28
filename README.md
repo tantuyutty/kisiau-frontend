@@ -45,13 +45,15 @@ Routes are defined in `src/router/index.ts`. Use explicit top-level paths (`/`, 
 
 - `src/App.vue` contains the root `RouterView`. Routes select their layouts; individual views should not import a layout again.
 - `layouts/BaseLayout.vue` renders the shared navbar, a nested `RouterView`, and the footer for `/` (`Landing`).
-- `layouts/DashboardLayout.vue` uses Nuxt UI's `UDashboardGroup` and `UDashboardSidebar` with custom slots for navigation and logout, plus a nested `RouterView` for protected pages. On desktop, drag the sidebar's right edge to resize or collapse it, double-click to reset its width to 220px, or use the sidebar button to collapse and expand it. At widths of 700px or less, `UDashboardSidebarToggle` opens a left-side slideover without moving the main content. It closes on navigation and does not change the desktop sidebar state. `/dashboard` redirects to `/dashboard/overview` (`Overview`).
+- `layouts/DashboardLayout.vue` uses Nuxt UI's `UDashboardGroup` and `UDashboardSidebar` with custom navigation and a nested `RouterView` for protected pages. The sidebar footer's 個人設置 popover contains links to settings, profile, and home, plus logout. On desktop, drag the sidebar's right edge to resize or collapse it, double-click to reset its width to 220px, or use the sidebar button to collapse and expand it. At widths of 700px or less, `UDashboardSidebarToggle` opens a left-side slideover without moving the main content. It closes on navigation and does not change the desktop sidebar state. `/dashboard` redirects to `/dashboard/overview` (`Overview`).
 - `layouts/AuthLayout.vue` renders the Go Back link and a nested `RouterView` for `/login` (`Login`) and `/register` (`Register`). Each has an explicit top-level path with a default child view, keeping the auth layout from matching `/`.
 - `views/auth/auth.css` contains shared form styles. Keep authentication page content in `LoginView.vue` and `RegisterView.vue`, and reusable UI components in `components/`.
 - `src/utils/` holds reusable frontend helpers, including amount and date formatting. Keep view-specific state and handlers in their views.
 - `src/styles/globals.css` defines shared `.ks-btn` and `.ks-input` styles. The login `UButton` uses a local flex layout so the loading icon and label stay on one line.
 
 To add a public page with the site navigation, add its route under `BaseLayout`'s `children`. To add a protected dashboard page with the sidebar, add its route under `DashboardLayout`'s `children`; it inherits `requiresAuth: true` from the parent. Child paths should be relative, such as `profile`, to retain the parent URL prefix.
+
+The dashboard breadcrumb links back to `Overview`. Set `meta.breadcrumb` to the page label when adding another dashboard route.
 
 Brand icons live in `public/icon-light.svg` and `public/icon-dark.svg`. The landing hero, navbar, and SVG favicon use the light variant by default and switch to the dark variant when `prefers-color-scheme: dark` matches. This switches the icons only, not the page theme.
 
@@ -83,7 +85,7 @@ The Vite proxy is development-only. Production must reverse-proxy `/api` and `/s
 
 ### Dashboard appearance
 
-Use **深色模式** in the Dashboard sidebar (inside the navigation menu on mobile) to switch between light and dark. The preference is saved in this browser and applies only to Dashboard routes and their overlays. The landing, login, and registration pages stay light.
+In the Dashboard sidebar (inside the navigation menu on mobile), open **個人設置 → 設置** and choose **System**, **Light**, or **Dark** under **主題**. **System** is the default and follows device appearance changes; **Light** and **Dark** override it. VueUse saves the choice in this browser and the theme applies only to Dashboard routes and their overlays. The landing, login, and registration pages stay light.
 
 ### Accounts and transactions
 
@@ -97,14 +99,14 @@ The Accounts page uses `USelect` for both settings and shows save results and lo
 
 Account and transaction forms use Nuxt UI's `UForm`, `UFormField`, and form controls. Both pages share the `USelect` menu styles in `src/styles/finance-select.ts` and `src/views/finance.css`.
 
-| Method | Endpoint | Frontend behavior |
-| --- | --- | --- |
-| GET | `/api/v1/accounts` | Show owned accounts, currencies, opening/current balances and archived status |
-| POST | `/api/v1/accounts` | Create a named account with an uppercase three-letter currency and signed opening balance |
-| PATCH | `/api/v1/accounts/{account}` | Save `display_decimal_places` (`0`–`2`) on an owned account |
-| PATCH | `/api/v1/user/default-account` | Save an active account’s ID as `default_account_id`, or clear it with `null` |
-| GET | `/api/v1/transactions?account_id=…` | Show all transactions or filter by account, including incoming transfers |
-| POST | `/api/v1/transactions` | Record income, expenses and transfers |
+| Method | Endpoint                            | Frontend behavior                                                                         |
+| ------ | ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/accounts`                  | Show owned accounts, currencies, opening/current balances and archived status             |
+| POST   | `/api/v1/accounts`                  | Create a named account with an uppercase three-letter currency and signed opening balance |
+| PATCH  | `/api/v1/accounts/{account}`        | Save `display_decimal_places` (`0`–`2`) on an owned account                               |
+| PATCH  | `/api/v1/user/default-account`      | Save an active account’s ID as `default_account_id`, or clear it with `null`              |
+| GET    | `/api/v1/transactions?account_id=…` | Show all transactions or filter by account, including incoming transfers                  |
+| POST   | `/api/v1/transactions`              | Record income, expenses and transfers                                                     |
 
 `src/api/finance.ts` models amounts as decimal strings. Enter a positive magnitude in the transaction form: income is sent positive; expenses and transfers are sent negative. The frontend does not send `type` or calculate balances. Income/expenses require a free-text category; transfers require different, active accounts using the same currency. Local transaction times are sent as UTC ISO timestamps and displayed in the browser's timezone.
 
