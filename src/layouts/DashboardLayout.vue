@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, useTemplateRef, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useToast } from '@nuxt/ui/composables/useToast'
 import { useDashboardColorMode } from '@/composables/dashboard-color-mode'
 import { useAuthStore } from '@/stores/auth'
@@ -22,7 +22,6 @@ const dashboardUi = { ...fieldThemeUi, select: SelectUi }
 const { state: dashboardColorMode } = useDashboardColorMode()
 const auth = useAuthStore()
 const router = useRouter()
-const route = useRoute()
 const mobileNavOpen = ref(false)
 const mobileNav = useTemplateRef<HTMLElement>('mobileNav')
 const isLoggingOut = ref(false)
