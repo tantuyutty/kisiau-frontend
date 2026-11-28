@@ -80,5 +80,15 @@
 }
 
 .page-title {
-  @apply text-3xl font-bold;
+  @apply pr-2 text-3xl font-bold w-fit;
+  background: linear-gradient(transparent 60%, #ffee0070 60%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  animation: draw-highlight 0.1s ease-out 0.4s forwards;
+}
+
+@keyframes draw-highlight {
+  to {
+    background-size: 100% 100%;
+  }
 }
