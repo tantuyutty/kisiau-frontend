@@ -35,7 +35,7 @@ onMounted(() => {
 
 <template>
   <header class="page-heading">
-    <h1 class="text-4xl font-bold mb-2">
+    <h1 class="page-title mb-2">
       你好！<span v-if="auth.user">{{ auth.user.name }}</span>
     </h1>
     <p v-if="accounts.isLoading && !accounts.hasLoaded" role="status">載入帳戶中…</p>

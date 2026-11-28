@@ -36,17 +36,20 @@
   --font-sans: 'LINE Seed TW', system-ui, sans-serif;
 }
 
-@utility ks-shadow {
-  @apply border-2 border-black dark:border-gray-300;
-  box-shadow: 0px 2px 0px 0px #1a1a1a;
-
-  @variant dark {
-    box-shadow: 0px 2px 0px 0px #d1d5dc;
-  }
+:root {
+  --ui-primary: #b79900;
+  --ui-text: var(--ui-color-neutral-700);
+  --ui-border: #1a1a1a;
 }
 
-.muted {
-  color: var(--ui-text-muted);
+.dark {
+  --ui-primary: #efd556;
+  --ui-text: var(--ui-color-neutral-200);
+  --ui-border: #888888;
+}
+
+@utility ks-shadow {
+  @apply border-2 border-default dark:border-default shadow-[0px_2px_0px_0px_var(--ui-border)] dark:shadow-[0px_2px_0px_0px_var(--ui-border)];
 }
 
 .ks-btn {
@@ -58,8 +61,7 @@
     @apply outline-2 outline-black/50 dark:outline-white/50;
   }
   &:active {
-    @apply translate-y-0.5;
-    box-shadow: 0px 0px 0px 0px #1a1a1a;
+    @apply translate-y-0.5 shadow-none;
   }
   &:disabled {
     @apply bg-muted cursor-not-allowed;
@@ -67,9 +69,9 @@
 }
 
 .ks-input {
-  @apply px-3 py-2 bg-default ring-2 ring-black dark:ring-gray-300 ring-inset outline-0 leading-6 font-bold rounded-2xl transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
+  @apply px-3 py-2 bg-default ring-2 ring-default ring-inset outline-0 leading-6 font-bold rounded-2xl transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
   &:focus {
-    @apply outline-2 outline-black/50 dark:outline-white/50 ring-black dark:ring-gray-300 bg-muted;
+    @apply outline-2 outline-black/50 dark:outline-white/50 ring-default bg-muted;
   }
   &[aria-invalid='true'] {
     @apply ring-error;
@@ -79,6 +81,22 @@
   }
 }
 
+.page-heading {
+  @apply my-2;
+}
+
+.page-title {
+  @apply text-3xl font-bold;
+}
+
+#dashboard {
+  color-scheme: light;
+}
+
+#dashboard.dark {
+  color-scheme: dark;
+}
+
 #dashboard-content {
-  @apply ks-shadow;
+  @apply md:ks-shadow;
 }

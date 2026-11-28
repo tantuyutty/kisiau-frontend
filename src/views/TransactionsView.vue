@@ -210,8 +210,7 @@ function kindLabel(type: Transaction['type']) {
 <template>
   <section class="finance-page">
     <header class="page-heading">
-      <h1 class="text-4xl font-bold">交易</h1>
-      <p>記錄收入、支出與帳戶之間的轉帳。</p>
+      <h1 class="page-title">交易</h1>
     </header>
 
     <div v-if="accountsError" class="error-alert" role="alert">
