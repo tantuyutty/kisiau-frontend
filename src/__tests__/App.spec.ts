@@ -135,24 +135,42 @@ describe('App', () => {
       systemColor.dispatchEvent(Object.assign(new Event('change'), { matches }))
       await flushPromises()
     }
-    const radio = (value: string) => wrapper.get(`[role="radio"][value="${value}"]`)
     const dashboard = wrapper.get('#dashboard')
+    const themeSelect = dashboard.get('[role="combobox"]')
+    const selectTheme = async (label: 'System' | 'Light' | 'Dark') => {
+      themeSelect.element.focus()
+      await themeSelect.trigger('keydown', { key: 'ArrowDown' })
+      await flushPromises()
+
+      const option = dashboard
+        .get('[role="listbox"]')
+        .findAll('[role="option"]')
+        .find((item) => item.text() === label)
+      if (!option) throw new Error(`Missing theme option: ${label}`)
+      option.element.focus()
+      await option.trigger('keydown', { key: 'Enter' })
+      await flushPromises()
+
+      expect(themeSelect.text()).toBe(label)
+    }
+
     expect(dashboard.classes()).toContain('dark')
 
-    expect(radio('auto').attributes('aria-checked')).toBe('true')
+    expect(themeSelect.text()).toBe('System')
 
     await setSystemDark(false)
     expect(dashboard.classes()).not.toContain('dark')
-    await radio('light').trigger('click')
+    await selectTheme('Light')
+    expect(window.localStorage.getItem(themeKey)).toBe('light')
     await setSystemDark(true)
     expect(dashboard.classes()).not.toContain('dark')
 
-    await radio('dark').trigger('click')
+    await selectTheme('Dark')
     await setSystemDark(false)
     expect(dashboard.classes()).toContain('dark')
     expect(window.localStorage.getItem(themeKey)).toBe('dark')
 
-    await radio('auto').trigger('click')
+    await selectTheme('System')
     expect(dashboard.classes()).not.toContain('dark')
     expect(window.localStorage.getItem(themeKey)).toBe('auto')
     await setSystemDark(true)
