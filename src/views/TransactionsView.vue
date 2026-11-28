@@ -8,7 +8,7 @@ import { type CreateTransaction, type Transaction } from '@/api/finance'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
 import { useTransactionsStore } from '@/stores/transactions'
-import { financeSelectUi } from '@/styles/finance-select'
+import { SelectUi } from '@/styles/select'
 import { formatLocalDateTime, toLocalDateTimeInputValue } from '@/utils/date-time'
 import { formatAmount } from '@/utils/finance-format'
 
@@ -255,7 +255,7 @@ function kindLabel(type: Transaction['type']) {
               v-model="form.kind"
               class="ks-input w-full"
               portal="#dashboard"
-              :ui="financeSelectUi"
+              :ui="SelectUi"
               :items="transactionKinds"
             />
           </UFormField>
@@ -265,7 +265,7 @@ function kindLabel(type: Transaction['type']) {
               v-model="selectedAccountId"
               class="ks-input w-full"
               portal="#dashboard"
-              :ui="financeSelectUi"
+              :ui="SelectUi"
               :items="sourceOptions"
               placeholder="選擇帳戶"
               required
@@ -278,7 +278,7 @@ function kindLabel(type: Transaction['type']) {
                 v-model="form.destinationId"
                 class="ks-input w-full"
                 portal="#dashboard"
-                :ui="financeSelectUi"
+                :ui="SelectUi"
                 :items="destinationOptions"
                 :disabled="!source || destinations.length === 0"
                 placeholder="選擇轉入帳戶"
@@ -359,7 +359,7 @@ function kindLabel(type: Transaction['type']) {
               v-model="filterAccount"
               class="ks-input w-full"
               portal="#dashboard"
-              :ui="financeSelectUi"
+              :ui="SelectUi"
               :items="filterOptions"
             />
           </UFormField>

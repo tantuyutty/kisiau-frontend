@@ -5,7 +5,7 @@ import { useToast } from '@nuxt/ui/composables/useToast'
 import type { Account, DisplayDecimalPlaces } from '@/api/finance'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
-import { financeSelectUi } from '@/styles/finance-select'
+import { SelectUi } from '@/styles/select'
 import { formatAmount } from '@/utils/finance-format'
 
 const accountsStore = useAccountsStore()
@@ -148,7 +148,7 @@ onMounted(() => {
         aria-labelledby="default-account-title"
         aria-describedby="default-account-description"
         portal="#dashboard"
-        :ui="financeSelectUi"
+        :ui="SelectUi"
         :items="defaultAccountOptions"
         :model-value="defaultAccountId"
         :disabled="!hasLoaded || isLoading || !!loadError || auth.isUpdatingDefaultAccount"
@@ -204,7 +204,7 @@ onMounted(() => {
               v-model="form.display_decimal_places"
               class="ks-input w-full"
               portal="#dashboard"
-              :ui="financeSelectUi"
+              :ui="SelectUi"
               :items="displayDecimalOptions"
             />
           </UFormField>
@@ -263,8 +263,8 @@ onMounted(() => {
                     :aria-label="`${account.name}的顯示小數位數`"
                     portal="#dashboard"
                     :ui="{
-                      ...financeSelectUi,
-                      content: `${financeSelectUi.content} w-max min-w-(--reka-select-trigger-width)`,
+                      ...SelectUi,
+                      content: `${SelectUi.content} w-max min-w-(--reka-select-trigger-width)`,
                     }"
                     :items="displayDecimalOptions"
                     :model-value="account.display_decimal_places"

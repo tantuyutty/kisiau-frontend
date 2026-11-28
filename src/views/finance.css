@@ -14,7 +14,7 @@
   gap: 16px;
 }
 
-:global(.finance-select-menu) {
+:global(.select-menu) {
   background-color: light-dark(#f9f9f9, var(--ui-bg-muted));
   color: var(--ui-text);
   border-radius: 16px;
@@ -24,19 +24,17 @@
   cursor: default;
 }
 
-:global(.finance-select-option) {
+:global(.select-option) {
   font-weight: 700;
   padding: 8px;
   border-radius: 12px;
 }
 
-:global(.finance-select-option:not([data-disabled])) {
+:global(.select-option:not([data-disabled])) {
   cursor: pointer;
 }
 
-:global(
-  .finance-select-option:not([data-disabled]):is(:hover, :focus-visible, [data-highlighted])
-) {
+:global(.select-option:not([data-disabled]):is(:hover, :focus-visible, [data-highlighted])) {
   background-color: light-dark(#e7e7e7, var(--ui-bg-accented));
   outline: 0px;
 }
