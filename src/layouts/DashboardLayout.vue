@@ -1,59 +1,31 @@
 <script setup lang="ts">
-import { ref, useTemplateRef, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref, useTemplateRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useToast } from '@nuxt/ui/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
-import {
-  ArrowLeft,
-  ArrowLeftRight,
-  House,
-  LogOut,
-  Menu,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  UserRound,
-  Wallet,
-  X,
-} from '@lucide/vue'
+import { ArrowLeftRight, House, Menu, PanelLeftClose, PanelLeftOpen, Wallet, X } from '@lucide/vue'
 
+const overview = { name: 'Overview', label: '總覽', icon: House } as const
 const navItems = [
-  { name: 'Overview', label: '總覽', icon: House },
+  overview,
   { name: 'Accounts', label: '帳戶', icon: Wallet },
   { name: 'Transactions', label: '交易', icon: ArrowLeftRight },
 ] as const
 
-const dashboardThemeKey = 'kisiau-dashboard-theme'
-
-function readDashboardTheme(): boolean {
-  try {
-    return window.localStorage.getItem(dashboardThemeKey) === 'dark'
-  } catch {
-    return false
-  }
-}
+const settingsPopoverContent = { side: 'top', align: 'start', 'aria-label': '個人設置' } as const
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const mobileNavOpen = ref(false)
 const mobileNav = useTemplateRef<HTMLElement>('mobileNav')
 const isLoggingOut = ref(false)
-const isDark = ref(readDashboardTheme())
 const toast = useToast()
-
-function toggleDashboardTheme(): void {
-  isDark.value = !isDark.value
-  try {
-    window.localStorage.setItem(dashboardThemeKey, isDark.value ? 'dark' : 'light')
-  } catch {
-    // Keep the in-memory preference when browser storage is unavailable.
-  }
-}
 
 watch(mobileNavOpen, (open, _, onCleanup) => {
   if (!open) return
 
-  const viewport = window.matchMedia('(max-width: 700px)')
+  const viewport = window.matchMedia('(max-width: 768px)')
   const closeOnDesktop = ({ matches }: MediaQueryListEvent) => {
     if (!matches) mobileNavOpen.value = false
   }
@@ -92,13 +64,7 @@ const handleLogout = async () => {
 </script>
 
 <template>
-  <UDashboardGroup
-    id="dashboard"
-    class="static dashboard-layout"
-    :class="{ dark: isDark }"
-    unit="px"
-    storage="local"
-  >
+  <UDashboardGroup id="dashboard" class="static dashboard-layout" unit="px" storage="local">
     <div ref="mobileNav" class="dashboard-mobile-nav">
       <UDashboardSidebarToggle
         class="ks-btn mobile-nav-toggle text-base"
@@ -176,46 +142,53 @@ const handleLogout = async () => {
           <PanelLeftOpen v-if="collapsed" :size="20" aria-hidden="true" />
           <PanelLeftClose v-else :size="20" aria-hidden="true" />
         </button>
-        <div class="nav-footer" role="group" aria-label="個人設置">
-          <button
-            class="ks-btn nav-btn theme-toggle"
-            type="button"
-            :aria-pressed="isDark"
-            :title="collapsed ? '深色模式' : undefined"
-            @click="toggleDashboardTheme"
-          >
-            <Moon class="nav-icon" :size="20" aria-hidden="true" />
-            <span class="nav-label">深色模式</span>
-          </button>
-          <RouterLink
-            class="ks-btn nav-btn"
-            :to="{ name: 'Profile' }"
-            :title="collapsed ? '個人資料' : undefined"
-          >
-            <UserRound class="nav-icon" :size="20" aria-hidden="true" />
-            <span class="nav-label">個人資料</span>
-          </RouterLink>
-          <div class="back-logout">
-            <RouterLink
-              class="ks-btn nav-btn"
-              :to="{ name: 'Landing' }"
-              :title="collapsed ? '回首頁' : undefined"
-            >
-              <ArrowLeft class="nav-icon" :size="20" aria-hidden="true" />
-              <span class="nav-label">回首頁</span>
-            </RouterLink>
-            <button
-              class="ks-btn logout-btn"
-              type="button"
-              :disabled="isLoggingOut"
-              :title="collapsed ? '登出' : undefined"
-              @click="handleLogout"
-            >
-              <LogOut class="nav-icon" :size="20" aria-hidden="true" />
-              <span class="nav-label">{{ isLoggingOut ? '登出中...' : '登出' }}</span>
-            </button>
-          </div>
-        </div>
+        <UPopover
+          :content="settingsPopoverContent"
+          :portal="false"
+          :ui="{ content: 'z-10 rounded-2xl min-w-64 ring-2' }"
+        >
+          <UButton
+            icon="i-lucide-menu"
+            label="個人設置"
+            :title="collapsed ? '個人設置' : undefined"
+            :ui="{ base: 'ks-btn nav-btn', label: collapsed ? 'sr-only' : undefined }"
+          />
+
+          <template #content="{ close }">
+            <div class="grid gap-1 border-default p-1">
+              <UButton
+                :to="{ name: 'Settings' }"
+                icon="i-lucide-settings"
+                label="設置"
+                exact
+                color="neutral"
+                variant="ghost"
+                class="rounded-xl"
+                @click="close"
+              />
+              <UButton
+                :to="{ name: 'Landing' }"
+                icon="i-lucide-arrow-left"
+                label="回首頁"
+                color="neutral"
+                variant="ghost"
+                class="rounded-xl"
+                @click="close"
+              />
+            </div>
+            <div class="grid border-t border-default p-1">
+              <UButton
+                icon="i-lucide-log-out"
+                :label="isLoggingOut ? '登出中...' : '登出'"
+                :loading="isLoggingOut"
+                color="error"
+                variant="ghost"
+                class="rounded-xl"
+                @click="handleLogout"
+              />
+            </div>
+          </template>
+        </UPopover>
       </template>
     </UDashboardSidebar>
     <main id="dashboard-content">
@@ -232,13 +205,8 @@ const handleLogout = async () => {
   grid-template-rows: minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
-  color-scheme: light;
   background-color: var(--ui-bg);
   color: var(--ui-text);
-}
-
-.dashboard-layout.dark {
-  color-scheme: dark;
 }
 
 .dashboard-layout > :deep(.dashboard-sidebar) {
@@ -285,12 +253,6 @@ const handleLogout = async () => {
   background-color: light-dark(lightgoldenrodyellow, #3d391d);
 }
 
-.nav-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .nav-btn {
   display: inline-flex;
   gap: 8px;
@@ -300,51 +262,19 @@ const handleLogout = async () => {
   width: 100%;
 }
 
-.nav-footer .nav-btn {
-  text-align: center;
-}
-
-.theme-toggle[aria-pressed='true'] {
-  background-color: var(--ui-bg-elevated);
-}
-
-.logout-btn {
-  display: flex;
-  gap: 8px;
-  flex: 0 0 auto;
-  width: auto;
-  white-space: nowrap;
-  background-color: light-dark(pink, #4c1c2b);
-  &:hover,
-  &:active {
-    background-color: light-dark(lightpink, #652337);
-  }
-}
-
-.back-logout {
-  display: flex;
-  gap: 8px;
-}
-
-.back-logout > a {
-  flex: 1;
-  min-width: 0;
-}
-
 main {
   grid-area: 1 / 2;
   min-height: 0;
   overflow: auto;
-  padding: 24px;
+  padding: 24px 32px;
   border-radius: 16px;
   scrollbar-width: thin;
   scrollbar-gutter: stable;
 }
 
-@media (width > 700px) {
+@media (width > 768px) {
   .dashboard-layout > :deep(.dashboard-sidebar[data-collapsed='true']) {
     .nav-btn,
-    .logout-btn,
     .sidebar-collapse {
       display: grid;
       width: 100%;
@@ -363,14 +293,10 @@ main {
       clip-path: inset(50%);
       white-space: nowrap;
     }
-
-    .back-logout {
-      flex-direction: column;
-    }
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .dashboard-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
@@ -396,7 +322,7 @@ main {
 
   main {
     grid-area: 2 / 1;
-    padding: 12px 12px;
+    padding: 0;
   }
 }
 </style>
