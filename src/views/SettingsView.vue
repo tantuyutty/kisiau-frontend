@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useDashboardColorMode } from '@/composables/dashboard-color-mode'
-import { SelectUi } from '@/styles/select'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -43,13 +42,7 @@ const themeOptions = [
         }"
       >
         <UFormField orientation="horizontal" label="主題">
-          <USelect
-            portal="#dashboard"
-            :ui="SelectUi"
-            v-model="theme"
-            :items="themeOptions"
-            class="w-48 ks-input"
-          />
+          <USelect portal="#dashboard" v-model="theme" :items="themeOptions" class="w-48" />
         </UFormField>
       </UCard>
     </fieldset>

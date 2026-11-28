@@ -40,7 +40,7 @@ onMounted(() => {
     </h1>
     <p v-if="accounts.isLoading && !accounts.hasLoaded" role="status">載入帳戶中…</p>
     <p v-else-if="accounts.loadError" class="error-alert" role="alert">{{ accounts.loadError }}</p>
-    <p v-else-if="accounts.hasLoaded && !accounts.activeAccounts.length" class="muted">
+    <p v-else-if="accounts.hasLoaded && !accounts.activeAccounts.length" class="text-muted">
       目前沒有可用的帳戶。
     </p>
 

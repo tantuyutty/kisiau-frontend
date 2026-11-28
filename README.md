@@ -97,7 +97,13 @@ On the Accounts page, **預設帳戶** saves immediately when changed. Select **
 
 The Accounts page uses `USelect` for both settings and shows save results and load failures through Toast notifications.
 
-Account and transaction forms use Nuxt UI's `UForm`, `UFormField`, and form controls. Both pages share the `USelect` menu styles in `src/styles/finance-select.ts` and `src/views/finance.css`.
+Account and transaction forms use Nuxt UI's `UForm`, `UFormField`, and form controls. `DashboardLayout` provides the shared `USelect` slot styles from `src/styles/select.ts` through `UTheme`. Dashboard menus are portalled into `#dashboard` so they inherit its color scheme.
+
+Auth and dashboard layouts use `UTheme` to share `UInput` and `UTextarea` styles and sizing from `src/styles/field.ts`.
+
+Use `buttonUi` from `src/styles/button.ts` for branded Nuxt UI buttons. Native buttons and button-styled links use `.ks-btn`; keep layout on the caller and leave other Nuxt UI button variants unchanged.
+
+Use `.error-alert` for inline errors and `text-muted` for secondary text. Keep auth-only and finance-only semantic classes in their scoped stylesheets.
 
 | Method | Endpoint                            | Frontend behavior                                                                         |
 | ------ | ----------------------------------- | ----------------------------------------------------------------------------------------- |

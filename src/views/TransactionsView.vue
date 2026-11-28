@@ -8,7 +8,8 @@ import { type CreateTransaction, type Transaction } from '@/api/finance'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
 import { useTransactionsStore } from '@/stores/transactions'
-import { SelectUi } from '@/styles/select'
+import { buttonUi } from '@/styles/button'
+import { fieldThemeUi } from '@/styles/field'
 import { formatLocalDateTime, toLocalDateTimeInputValue } from '@/utils/date-time'
 import { formatAmount } from '@/utils/finance-format'
 
@@ -235,7 +236,7 @@ function kindLabel(type: Transaction['type']) {
             accounts.length > 0 &&
             activeAccounts.length === 0
           "
-          class="muted"
+          class="text-muted"
         >
           沒有可用的帳戶，請先建立帳戶。
           <RouterLink :to="{ name: 'Accounts' }">管理帳戶</RouterLink>
@@ -252,9 +253,8 @@ function kindLabel(type: Transaction['type']) {
             <USelect
               id="transaction-kind"
               v-model="form.kind"
-              class="ks-input w-full"
+              class="w-full"
               portal="#dashboard"
-              :ui="SelectUi"
               :items="transactionKinds"
             />
           </UFormField>
@@ -262,9 +262,8 @@ function kindLabel(type: Transaction['type']) {
             <USelect
               id="transaction-source"
               v-model="selectedAccountId"
-              class="ks-input w-full"
+              class="w-full"
               portal="#dashboard"
-              :ui="SelectUi"
               :items="sourceOptions"
               placeholder="選擇帳戶"
               required
@@ -275,17 +274,16 @@ function kindLabel(type: Transaction['type']) {
               <USelect
                 id="transaction-destination"
                 v-model="form.destinationId"
-                class="ks-input w-full"
+                class="w-full"
                 portal="#dashboard"
-                :ui="SelectUi"
                 :items="destinationOptions"
                 :disabled="!source || destinations.length === 0"
                 placeholder="選擇轉入帳戶"
                 required
               />
             </UFormField>
-            <p v-if="!source" class="muted">請先選擇轉出帳戶。</p>
-            <p v-else-if="destinations.length === 0" class="muted">
+            <p v-if="!source" class="text-muted">請先選擇轉出帳戶。</p>
+            <p v-else-if="destinations.length === 0" class="text-muted">
               沒有其他同幣別的可用帳戶，請先建立帳戶。
             </p>
           </template>
@@ -293,7 +291,6 @@ function kindLabel(type: Transaction['type']) {
             <UInput
               v-model="form.amount"
               class="w-full"
-              :ui="{ base: 'ks-input' }"
               inputmode="decimal"
               required
               pattern="[0-9]{1,13}(\.[0-9]{1,2})?"
@@ -304,24 +301,18 @@ function kindLabel(type: Transaction['type']) {
             <UInput
               v-model="form.category"
               class="w-full"
-              :ui="{ base: 'ks-input' }"
               maxlength="255"
               :required="form.kind !== 'transfer'"
             />
           </UFormField>
           <UFormField label="標題（選填）" name="title">
-            <UInput
-              v-model="form.title"
-              class="w-full"
-              :ui="{ base: 'ks-input' }"
-              maxlength="255"
-            />
+            <UInput v-model="form.title" class="w-full" maxlength="255" />
           </UFormField>
           <UFormField label="描述（選填）" name="description">
             <UTextarea
               v-model="form.description"
               class="w-full"
-              :ui="{ base: 'ks-input min-h-20 resize-y' }"
+              :ui="{ base: `${fieldThemeUi.textarea.base} min-h-20 resize-y` }"
               maxlength="255"
             />
           </UFormField>
@@ -329,7 +320,6 @@ function kindLabel(type: Transaction['type']) {
             <UInput
               v-model="form.occurredAt"
               class="w-full"
-              :ui="{ base: 'ks-input' }"
               type="datetime-local"
               step="1"
               required
@@ -338,7 +328,8 @@ function kindLabel(type: Transaction['type']) {
           <div class="form-actions">
             <UButton
               type="submit"
-              :ui="{ base: 'ks-btn' }"
+              color="neutral"
+              :ui="buttonUi"
               :disabled="
                 formDisabled || (form.kind === 'transfer' && (!source || destinations.length === 0))
               "
@@ -356,16 +347,15 @@ function kindLabel(type: Transaction['type']) {
             <USelect
               id="transaction-filter"
               v-model="filterAccount"
-              class="ks-input w-full"
+              class="w-full"
               portal="#dashboard"
-              :ui="SelectUi"
               :items="filterOptions"
             />
           </UFormField>
         </div>
         <p
           v-if="transactionsLoading || (!transactionsHasLoaded && !transactionsError)"
-          class="muted"
+          class="text-muted"
           role="status"
         >
           載入交易中…
@@ -378,7 +368,7 @@ function kindLabel(type: Transaction['type']) {
         </div>
         <p v-else-if="transactions.length === 0" class="empty-state">目前沒有交易紀錄。</p>
         <template v-else>
-          <p id="transaction-actions-note" class="muted">目前尚未開放修改或刪除交易紀錄。</p>
+          <p id="transaction-actions-note" class="text-muted">目前尚未開放修改或刪除交易紀錄。</p>
           <div class="table-scroll">
             <table class="finance-table">
               <thead>

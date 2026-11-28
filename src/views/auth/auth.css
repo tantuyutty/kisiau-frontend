@@ -1,31 +1,9 @@
-.error-alert,
-.success-alert {
-  padding: 0.6rem;
-  border-radius: 4px;
-  margin-bottom: 1rem;
-  font-size: 0.9rem;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-.error-alert {
-  background-color: #fee2e2;
-  color: #b91c1c;
-}
-.success-alert {
-  background-color: #dcfce7;
-  color: #166534;
-}
+@reference '../../styles/globals.css';
 
-h2 {
-  margin-block-end: 20px;
+.auth-title {
+  @apply mb-5 text-2xl font-bold;
 }
 
 .auth-footer {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: center;
-  margin-top: 1rem;
-  text-align: center;
-  font-size: 0.9rem;
+  @apply mt-4 flex items-center justify-center gap-2 text-center text-[0.9rem];
 }

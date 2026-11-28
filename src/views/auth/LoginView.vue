@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { buttonUi } from '@/styles/button'
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 
@@ -39,7 +40,7 @@ async function handleLogin(event: FormSubmitEvent<Schema>) {
 </script>
 
 <template>
-  <h2 class="text-2xl font-bold">登入 kisiau</h2>
+  <h2 class="auth-title">登入 kisiau</h2>
 
   <!-- 錯誤訊息提示區 -->
   <div v-if="errorMessage || route.query.session_error === '1'" class="error-alert" role="alert">
@@ -56,13 +57,7 @@ async function handleLogin(event: FormSubmitEvent<Schema>) {
     @submit="handleLogin"
   >
     <UFormField label="Email" name="email">
-      <UInput
-        v-model="state.email"
-        type="email"
-        autocomplete="email"
-        class="w-full"
-        :ui="{ base: 'ks-input' }"
-      />
+      <UInput v-model="state.email" type="email" autocomplete="email" class="w-full" />
     </UFormField>
 
     <UFormField label="密碼" name="password">
@@ -71,31 +66,18 @@ async function handleLogin(event: FormSubmitEvent<Schema>) {
         type="password"
         autocomplete="current-password"
         class="w-full"
-        :ui="{ base: 'ks-input' }"
       />
     </UFormField>
 
-    <UButton class="login-btn" type="submit" :loading="loading" block :ui="{ base: 'ks-btn' }">
+    <UButton type="submit" color="neutral" :loading="loading" block :ui="buttonUi">
       {{ loading ? '登入中...' : '登入' }}
     </UButton>
   </UForm>
 
   <div class="auth-footer">
-    <span class="muted">還沒有帳號？</span>
-    <RouterLink class="link" :to="{ name: 'Register' }">立即註冊</RouterLink>
+    <span class="text-muted">還沒有帳號？</span>
+    <RouterLink :to="{ name: 'Register' }">立即註冊</RouterLink>
   </div>
 </template>
 
 <style scoped src="./auth.css"></style>
-<style scoped>
-.login-btn {
-  display: inline-flex;
-}
-</style>
-<style>
-.link {
-  display: flex;
-  gap: 0.25em;
-  align-items: center;
-}
-</style>

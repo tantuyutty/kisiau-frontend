@@ -4,6 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { useToast } from '@nuxt/ui/composables/useToast'
 import { useDashboardColorMode } from '@/composables/dashboard-color-mode'
 import { useAuthStore } from '@/stores/auth'
+import { buttonUi } from '@/styles/button'
+import { fieldThemeProps, fieldThemeUi } from '@/styles/field'
+import { SelectUi } from '@/styles/select'
 import { ArrowLeftRight, House, Menu, PanelLeftClose, PanelLeftOpen, Wallet, X } from '@lucide/vue'
 
 const overview = { name: 'Overview', label: '總覽', icon: House } as const
@@ -14,6 +17,7 @@ const navItems = [
 ] as const
 
 const settingsPopoverContent = { side: 'top', align: 'start', 'aria-label': '個人設置' } as const
+const dashboardUi = { ...fieldThemeUi, select: SelectUi }
 
 const { state: dashboardColorMode } = useDashboardColorMode()
 const auth = useAuthStore()
@@ -75,7 +79,9 @@ const handleLogout = async () => {
   >
     <div ref="mobileNav" class="dashboard-mobile-nav">
       <UDashboardSidebarToggle
-        class="ks-btn mobile-nav-toggle text-base"
+        class="mobile-nav-toggle text-base"
+        variant="solid"
+        :ui="buttonUi"
         label="導覽選單"
         aria-label="導覽選單"
         aria-haspopup="dialog"
@@ -120,7 +126,12 @@ const handleLogout = async () => {
       </template>
 
       <template #toggle>
-        <UDashboardSidebarToggle class="ks-btn" :icon="X" aria-label="關閉導覽選單" />
+        <UDashboardSidebarToggle
+          variant="solid"
+          :ui="buttonUi"
+          :icon="X"
+          aria-label="關閉導覽選單"
+        />
       </template>
 
       <template #default="{ collapsed }">
@@ -159,7 +170,9 @@ const handleLogout = async () => {
             icon="i-lucide-menu"
             label="個人設置"
             :title="collapsed ? '個人設置' : undefined"
-            :ui="{ base: 'ks-btn nav-btn', label: collapsed ? 'sr-only' : undefined }"
+            class="nav-btn"
+            color="neutral"
+            :ui="{ ...buttonUi, label: collapsed ? 'sr-only' : undefined }"
           />
 
           <template #content="{ close }">
@@ -199,8 +212,10 @@ const handleLogout = async () => {
         </UPopover>
       </template>
     </UDashboardSidebar>
-    <main id="dashboard-content">
-      <RouterView />
+    <main>
+      <UTheme :ui="dashboardUi" :props="fieldThemeProps">
+        <RouterView />
+      </UTheme>
     </main>
   </UDashboardGroup>
 </template>

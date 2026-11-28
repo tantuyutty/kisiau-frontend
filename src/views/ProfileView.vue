@@ -21,7 +21,6 @@ const errorMessage = ref('')
   </section>
 </template>
 
-<style scoped src="./auth/auth.css"></style>
 <style scoped>
 dt {
   font-weight: bold;

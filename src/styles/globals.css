@@ -52,32 +52,26 @@
   @apply border-2 border-default dark:border-default shadow-[0px_2px_0px_0px_var(--ui-border)] dark:shadow-[0px_2px_0px_0px_var(--ui-border)];
 }
 
-.ks-btn {
-  @apply block px-3 py-2 whitespace-nowrap font-bold tracking-tighter bg-default text-default leading-6 rounded-2xl outline-0 ks-shadow select-none transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
-  &:hover {
-    @apply bg-muted;
-  }
-  &:focus {
-    @apply outline-2 outline-black/50 dark:outline-white/50;
-  }
-  &:active {
-    @apply translate-y-0.5 shadow-none;
-  }
-  &:disabled {
-    @apply bg-muted cursor-not-allowed;
-  }
-}
+@layer components {
+  .ks-btn {
+    @apply px-3 py-2 whitespace-nowrap font-bold tracking-tighter bg-default text-default leading-6 rounded-2xl outline-0 ks-shadow select-none transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
 
-.ks-input {
-  @apply px-3 py-2 bg-default ring-2 ring-default ring-inset outline-0 leading-6 font-bold rounded-2xl transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
-  &:focus {
-    @apply outline-2 outline-black/50 dark:outline-white/50 ring-default bg-muted;
-  }
-  &[aria-invalid='true'] {
-    @apply ring-error;
-    &:focus {
-      @apply outline-error/50;
+    &:hover {
+      @apply bg-muted;
     }
+    &:focus-visible {
+      @apply outline-2 outline-black/50 dark:outline-white/50;
+    }
+    &:active:not(:disabled) {
+      @apply translate-y-0.5 shadow-none;
+    }
+    &:disabled {
+      @apply bg-muted cursor-not-allowed;
+    }
+  }
+
+  .error-alert {
+    @apply my-3 border-s-[3px] bg-red-50 p-3 whitespace-pre-line wrap-anywhere text-red-700 dark:bg-red-950 dark:text-red-200;
   }
 }
 

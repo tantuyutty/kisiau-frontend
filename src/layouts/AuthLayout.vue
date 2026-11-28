@@ -1,18 +1,19 @@
 <script setup lang="ts">
+import { fieldThemeProps, fieldThemeUi } from '@/styles/field'
 import { MoveLeft } from '@lucide/vue'
 </script>
 
 <template>
   <div class="auth-container">
     <div class="auth-card">
-      <div class="back-link">
-        <RouterLink class="link" :to="{ name: 'Landing' }">
-          <MoveLeft :size="12" />
-          回到首頁
-        </RouterLink>
-      </div>
+      <RouterLink class="back-link" :to="{ name: 'Landing' }">
+        <MoveLeft :size="12" />
+        回到首頁
+      </RouterLink>
 
-      <RouterView />
+      <UTheme :ui="fieldThemeUi" :props="fieldThemeProps">
+        <RouterView />
+      </UTheme>
     </div>
   </div>
 </template>
@@ -38,8 +39,7 @@ import { MoveLeft } from '@lucide/vue'
   width: fit-content;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 0.5rem;
+  gap: 0.25em;
   color: var(--ui-text-muted);
   margin-bottom: 20px;
   font-size: 14px;

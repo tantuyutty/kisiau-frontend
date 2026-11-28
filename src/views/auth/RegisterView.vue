@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from '@nuxt/ui/composables/useToast'
 import { register } from '@/api/auth'
+import { buttonUi } from '@/styles/button'
 
 const router = useRouter()
 const form = reactive({
@@ -46,7 +47,7 @@ const handleRegister = async () => {
 </script>
 
 <template>
-  <h2>註冊 kisiau，開始記帳</h2>
+  <h2 class="auth-title">註冊 kisiau，開始記帳</h2>
 
   <div v-if="errorMessage" class="error-alert" role="alert">
     {{ errorMessage }}
@@ -64,7 +65,6 @@ const handleRegister = async () => {
         id="name"
         v-model.trim="form.name"
         class="w-full"
-        :ui="{ base: 'ks-input' }"
         autocomplete="name"
         maxlength="255"
         required
@@ -75,7 +75,6 @@ const handleRegister = async () => {
         id="email"
         v-model.trim="form.email"
         class="w-full"
-        :ui="{ base: 'ks-input' }"
         type="email"
         autocomplete="email"
         maxlength="255"
@@ -87,7 +86,6 @@ const handleRegister = async () => {
         id="password"
         v-model="form.password"
         class="w-full"
-        :ui="{ base: 'ks-input' }"
         type="password"
         autocomplete="new-password"
         minlength="8"
@@ -99,20 +97,19 @@ const handleRegister = async () => {
         id="password_confirmation"
         v-model="form.password_confirmation"
         class="w-full"
-        :ui="{ base: 'ks-input' }"
         type="password"
         autocomplete="new-password"
         minlength="8"
         required
       />
     </UFormField>
-    <UButton type="submit" :ui="{ base: 'ks-btn' }" :disabled="isLoading" block>
+    <UButton type="submit" color="neutral" :ui="buttonUi" :disabled="isLoading" block>
       {{ isLoading ? '註冊中...' : '註冊' }}
     </UButton>
   </UForm>
 
   <div class="auth-footer">
-    <span class="muted">已經有帳號？</span>
+    <span class="text-muted">已經有帳號？</span>
     <RouterLink :to="{ name: 'Login' }">立即登入</RouterLink>
   </div>
 </template>
