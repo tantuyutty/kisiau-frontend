@@ -114,6 +114,7 @@ afterEach(() => {
   dashboard.remove()
   document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/'
   vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 it('keeps the confirmed display precision when the server rejects an edit', async () => {
@@ -209,7 +210,54 @@ describe('transaction entry', () => {
     expect(sent?.[1]?.headers).toMatchObject({ 'X-XSRF-TOKEN': 'csrf=value' })
   })
 
+  it('shows only the selected local month when paging across a year boundary', async () => {
+    vi.setSystemTime(new Date(2027, 0, 31, 12))
+    const transactions = [
+      { title: '十二月最後一筆', date: new Date(2026, 11, 31, 23, 59, 59, 999) },
+      { title: '一月第一筆', date: new Date(2027, 0, 1) },
+      { title: '一月最後一筆', date: new Date(2027, 0, 31, 23, 59, 59, 999) },
+      { title: '二月第一筆', date: new Date(2027, 1, 1) },
+    ]
+    fetchMock.mockImplementation(async (input) => {
+      if (input === '/api/v1/accounts') return Response.json(accounts)
+      if (input !== '/api/v1/transactions') throw new Error(`Unexpected request: ${String(input)}`)
+      return Response.json(
+        transactions.map(({ title, date }, id) => ({
+          id: id + 1,
+          account_id: 1,
+          destination_account_id: null,
+          amount: '25.00',
+          type: 'income',
+          title,
+          occurred_at: date.toISOString(),
+        })),
+      )
+    })
+    const view = await openTransactions()
+    const nav = view.get('nav[aria-label="交易月份"]')
+    const previous = nav.get('button[aria-label="上一個月"]')
+    const next = nav.get('button[aria-label="下一個月"]')
+    const visibleTitles = () =>
+      view.findAll('tbody tr').map((row) => row.get('td:nth-child(4)').text())
+
+    expect(nav.text()).toBe('2027 年 1 月')
+    expect(visibleTitles()).toEqual(['一月第一筆', '一月最後一筆'])
+
+    await previous.trigger('click')
+    expect(nav.text()).toBe('2026 年 12 月')
+    expect(visibleTitles()).toEqual(['十二月最後一筆'])
+
+    await next.trigger('click')
+    await next.trigger('click')
+    expect(nav.text()).toBe('2027 年 2 月')
+    expect(visibleTitles()).toEqual(['二月第一筆'])
+
+    await next.trigger('click')
+    expect(view.text()).toContain('這個月沒有交易紀錄')
+  })
+
   it("does not replace the selected account's transactions with a stale response", async () => {
+    vi.setSystemTime(new Date(2026, 10, 17, 12))
     const view = await openTransactions()
     const first = Promise.withResolvers<Response>()
     fetchMock.mockImplementation(async (input) => {
@@ -316,7 +364,7 @@ describe('transaction entry', () => {
     const view = await openTransactions()
     expect(view.get('[role="alert"]').text()).toContain('無法載入交易')
     expect(view.text()).not.toContain('載入交易中')
-    expect(view.text()).not.toContain('目前沒有交易紀錄')
+    expect(view.text()).not.toContain('這個月沒有交易紀錄')
     await choose(view, 'transaction-filter', '2')
     await flushPromises()
     fetchMock.mockImplementation(async (input) => {
@@ -326,6 +374,6 @@ describe('transaction entry', () => {
     await view.get('[role="alert"] button').trigger('click')
     await flushPromises()
     expect(view.find('[role="alert"]').exists()).toBe(false)
-    expect(view.text()).toContain('目前沒有交易紀錄')
+    expect(view.text()).toContain('這個月沒有交易紀錄')
   })
 })

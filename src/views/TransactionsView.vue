@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useToast } from '@nuxt/ui/composables/useToast'
-import { Pencil, Trash2 } from '@lucide/vue'
+import { ChevronLeft, ChevronRight } from '@lucide/vue'
+import { getLocalTimeZone, today } from '@internationalized/date'
 import { type CreateTransaction, type Transaction } from '@/api/finance'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
 import { useTransactionsStore } from '@/stores/transactions'
 import { buttonUi } from '@/styles/button'
 import { fieldThemeUi } from '@/styles/field'
-import { formatLocalDateTime, toLocalDateTimeInputValue } from '@/utils/date-time'
-import { formatAmount } from '@/utils/finance-format'
+import { toLocalDateTimeInputValue } from '@/utils/date-time'
 
 const route = useRoute()
 const accountsStore = useAccountsStore()
@@ -33,6 +33,18 @@ const {
 } = storeToRefs(transactionsStore)
 const createError = ref('')
 const toast = useToast()
+
+const timeZone = getLocalTimeZone()
+const selectedMonth = shallowRef(today(timeZone).set({ day: 1 }))
+const monthLabel = computed(() => `${selectedMonth.value.year} 年 ${selectedMonth.value.month} 月`)
+const monthlyTransactions = computed(() => {
+  const start = selectedMonth.value.toDate(timeZone).getTime()
+  const end = selectedMonth.value.add({ months: 1 }).toDate(timeZone).getTime()
+  return transactions.value.filter(({ occurred_at }) => {
+    const timestamp = Date.parse(occurred_at)
+    return timestamp >= start && timestamp < end
+  })
+})
 
 const accountsById = computed(() => new Map(accounts.value.map((account) => [account.id, account])))
 const transactionKinds = [
@@ -202,10 +214,6 @@ function accountLabel(id: number) {
     ? `${account.name} (${account.currency})${account.archived_at ? '（已封存）' : ''}`
     : `帳戶 #${id}`
 }
-
-function kindLabel(type: Transaction['type']) {
-  return type === 'income' ? '收入' : type === 'expense' ? '支出' : '轉帳'
-}
 </script>
 
 <template>
@@ -353,6 +361,32 @@ function kindLabel(type: Transaction['type']) {
             />
           </UFormField>
         </div>
+        <nav
+          aria-label="交易月份"
+          class="w-full mb-4 inline-flex justify-between items-center gap-2"
+        >
+          <UButton
+            type="button"
+            color="neutral"
+            variant="ghost"
+            aria-label="上一個月"
+            @click="selectedMonth = selectedMonth.subtract({ months: 1 })"
+          >
+            <ChevronLeft :size="18" aria-hidden="true" />
+          </UButton>
+          <span class="min-w-28 text-center whitespace-nowrap tabular-nums" aria-live="polite">
+            {{ monthLabel }}
+          </span>
+          <UButton
+            type="button"
+            color="neutral"
+            variant="ghost"
+            aria-label="下一個月"
+            @click="selectedMonth = selectedMonth.add({ months: 1 })"
+          >
+            <ChevronRight :size="18" aria-hidden="true" />
+          </UButton>
+        </nav>
         <p
           v-if="transactionsLoading || (!transactionsHasLoaded && !transactionsError)"
           class="text-muted"
@@ -366,67 +400,42 @@ function kindLabel(type: Transaction['type']) {
             重新載入交易
           </button>
         </div>
-        <p v-else-if="transactions.length === 0" class="empty-state">目前沒有交易紀錄。</p>
+        <UEmpty
+          v-else-if="monthlyTransactions.length === 0"
+          variant="naked"
+          title="這個月沒有交易紀錄 OAO"
+          description="試著新增一筆交易！"
+        ></UEmpty>
         <template v-else>
-          <p id="transaction-actions-note" class="text-muted">目前尚未開放修改或刪除交易紀錄。</p>
-          <div class="table-scroll">
-            <table class="finance-table">
-              <thead>
-                <tr>
-                  <th>時間</th>
-                  <th>類型</th>
-                  <th>帳戶</th>
-                  <th>標題</th>
-                  <th>分類</th>
-                  <th>描述</th>
-                  <th class="amount">金額</th>
-                  <th scope="col">操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="transaction in transactions" :key="transaction.id">
-                  <td>{{ formatLocalDateTime(transaction.occurred_at) }}</td>
-                  <td>{{ kindLabel(transaction.type) }}</td>
-                  <td>
-                    {{ accountLabel(transaction.account_id)
-                    }}<template v-if="transaction.destination_account_id !== null">
-                      → {{ accountLabel(transaction.destination_account_id) }}</template
-                    >
-                  </td>
-                  <td>{{ transaction.title || '—' }}</td>
-                  <td>{{ transaction.category || '—' }}</td>
-                  <td>{{ transaction.description || '—' }}</td>
-                  <td class="amount">
-                    {{
-                      formatAmount(
-                        transaction.amount,
-                        accountsById.get(transaction.account_id)?.display_decimal_places,
-                      )
-                    }}
-                  </td>
-                  <td class="transaction-actions">
-                    <button
-                      class="transaction-action-button"
-                      type="button"
-                      disabled
-                      :aria-label="`修改交易紀錄 #${transaction.id}`"
-                      aria-describedby="transaction-actions-note"
-                    >
-                      <Pencil :size="18" aria-hidden="true" />
-                    </button>
-                    <button
-                      class="transaction-action-button delete-transaction-button"
-                      type="button"
-                      disabled
-                      :aria-label="`刪除交易紀錄 #${transaction.id}`"
-                      aria-describedby="transaction-actions-note"
-                    >
-                      <Trash2 :size="18" aria-hidden="true" />
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="flex flex-col gap-2">
+            <div
+              role="list"
+              class="w-full border-2 ks-shadow rounded-2xl px-3 py-2 flex items-center gap-2"
+              v-for="transaction in monthlyTransactions"
+              :key="transaction.id"
+            >
+              <div class="p-2 rounded-full bg-muted">
+                <UIcon name="i-lucide-dollar-sign" />
+              </div>
+              <div class="flex justify-between w-full">
+                <span>{{ transaction.title ? transaction.title : '無標題' }}</span>
+
+                <div>
+                  {{ accountLabel(transaction.account_id) }}
+                  <span
+                    class="tabular-nums"
+                    :class="
+                      transaction.type == 'expense'
+                        ? 'text-red-700 dark:text-red-300'
+                        : transaction.type == 'income'
+                          ? 'text-green-700 dark:text-green-300'
+                          : 'text-primary'
+                    "
+                    >{{ transaction.amount }}</span
+                  >
+                </div>
+              </div>
+            </div>
           </div>
         </template>
       </section>

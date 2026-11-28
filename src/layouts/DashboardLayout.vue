@@ -136,13 +136,12 @@ const handleLogout = async () => {
       <template #default="{ collapsed }">
         <div class="nav-primary">
           <UButton
-            :to="{ name: item.name }"
             v-for="item in navItems"
+            :to="{ name: item.name }"
             :key="item.name"
             class="nav-btn"
             :label="item.label"
             :icon="item.icon"
-            :title="collapsed ? item.label : undefined"
             :ui="{ ...buttonUi, label: collapsed ? 'sr-only' : undefined }"
           >
           </UButton>
@@ -150,17 +149,18 @@ const handleLogout = async () => {
       </template>
 
       <template #footer="{ collapsed, collapse }">
-        <button
+        <UButton
           class="ks-btn sidebar-collapse"
           type="button"
           :aria-expanded="!collapsed"
           :aria-label="collapsed ? '展開側欄' : '收合側欄'"
           :title="collapsed ? '展開側欄' : '收合側欄'"
           @click="collapse(!collapsed)"
+          :ui="{ ...buttonUi }"
         >
           <PanelLeftOpen v-if="collapsed" :size="20" aria-hidden="true" />
           <PanelLeftClose v-else :size="20" aria-hidden="true" />
-        </button>
+        </UButton>
         <UPopover
           :content="settingsPopoverContent"
           :portal="false"

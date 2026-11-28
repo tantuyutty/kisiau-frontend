@@ -116,6 +116,8 @@ Use `.error-alert` for inline errors and `text-muted` for secondary text. Keep a
 
 `src/api/finance.ts` models amounts as decimal strings. Enter a positive magnitude in the transaction form: income is sent positive; expenses and transfers are sent negative. The frontend does not send `type` or calculate balances. Income/expenses require a free-text category; transfers require different, active accounts using the same currency. Local transaction times are sent as UTC ISO timestamps and displayed in the browser's timezone.
 
+The transaction list opens to the current month. Use the arrows above the list to move one month at a time. The month filter uses the browser's timezone and applies to the loaded results for the selected account.
+
 Transaction save results appear in Toast notifications. A failed write preserves the form; a successful transaction shows a success Toast even if the following list refresh fails. Refresh errors appear separately, preventing misleading duplicate-entry prompts. Account links open the transaction page with an `account_id` filter.
 
 `src/stores/accounts.ts` and `src/stores/transactions.ts` share backend lists, loading errors and creation flags through Pinia. Each finance page reloads on entry; only the latest list request may update state. Transaction creation refreshes both the current transaction filter and account balances. Form drafts and inline validation errors remain page-local and are discarded on leaving the page.
