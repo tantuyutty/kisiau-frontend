@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useToast } from '@nuxt/ui/composables/useToast'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { getLocalTimeZone, today } from '@internationalized/date'
-import { type CreateTransaction, type Transaction } from '@/api/finance'
+import type { CreateTransaction, Transaction, UpdateTransaction } from '@/api/finance'
+import TransactionForm from '@/components/TransactionForm.vue'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
 import { useTransactionsStore } from '@/stores/transactions'
 import { buttonUi } from '@/styles/button'
-import { fieldThemeUi } from '@/styles/field'
-import { toLocalDateTimeInputValue } from '@/utils/date-time'
+import { formatLocalDateTime } from '@/utils/date-time'
 
 const route = useRoute()
 const accountsStore = useAccountsStore()
@@ -30,9 +30,17 @@ const {
   isLoading: transactionsLoading,
   loadError: transactionsError,
   isCreating: submitting,
+  isChanging,
 } = storeToRefs(transactionsStore)
-const createError = ref('')
+const createFormKey = ref(0)
 const toast = useToast()
+const selected = shallowRef<{ id: number; trigger: HTMLButtonElement }>()
+const detail = shallowRef<Transaction>()
+const detailMode = ref<'show' | 'edit' | 'delete'>('show')
+const detailLoading = ref(false)
+const detailError = ref('')
+const transactionsHeading = useTemplateRef<HTMLElement>('transactionsHeading')
+let closingTrigger: HTMLButtonElement | undefined
 
 const timeZone = getLocalTimeZone()
 const selectedMonth = shallowRef(today(timeZone).set({ day: 1 }))
@@ -47,14 +55,14 @@ const monthlyTransactions = computed(() => {
 })
 
 const accountsById = computed(() => new Map(accounts.value.map((account) => [account.id, account])))
-const transactionKinds = [
-  { label: '收入', value: 'income' },
-  { label: '支出', value: 'expense' },
-  { label: '轉帳', value: 'transfer' },
-] satisfies { label: string; value: Transaction['type'] }[]
+const transactionKinds = { income: '收入', expense: '支出', transfer: '轉帳' }
 const allAccountsFilter = 'all'
-const sourceOptions = computed(() =>
-  activeAccounts.value.map(({ id }) => ({ label: accountLabel(id), value: String(id) })),
+const detailTitle = computed(() =>
+  detailMode.value === 'edit'
+    ? '編輯交易'
+    : detailMode.value === 'delete'
+      ? '刪除交易'
+      : '交易明細',
 )
 
 function queryAccountId(value: unknown) {
@@ -80,57 +88,13 @@ const filterOptions = computed(() => {
   }
   return options
 })
-const formDisabled = computed(
+const accountsUnavailable = computed(
   () =>
     !accountsHasLoaded.value ||
     accountsLoading.value ||
     !!accountsError.value ||
-    submitting.value ||
     activeAccounts.value.length === 0,
 )
-const form = reactive({
-  kind: 'expense' as Transaction['type'],
-  accountId: '',
-  destinationId: '',
-  amount: '',
-  category: '',
-  title: '',
-  description: '',
-  occurredAt: toLocalDateTimeInputValue(new Date()),
-})
-
-const selectedAccountId = computed({
-  get: () => {
-    if (form.accountId) return form.accountId
-    const defaultId = auth.user?.default_account_id
-    return activeAccounts.value.some((account) => account.id === defaultId) ? String(defaultId) : ''
-  },
-  set: (value: string) => {
-    form.accountId = value
-  },
-})
-
-const source = computed(() =>
-  activeAccounts.value.find((account) => String(account.id) === selectedAccountId.value),
-)
-const destinations = computed(() =>
-  activeAccounts.value.filter(
-    (account) =>
-      source.value && account.id !== source.value.id && account.currency === source.value.currency,
-  ),
-)
-const destinationOptions = computed(() =>
-  destinations.value.map(({ id }) => ({ label: accountLabel(id), value: String(id) })),
-)
-
-watch([() => form.kind, selectedAccountId, destinations], () => {
-  if (
-    form.kind !== 'transfer' ||
-    !destinations.value.some((account) => String(account.id) === form.destinationId)
-  ) {
-    form.destinationId = ''
-  }
-})
 watch(
   () => route.query.account_id,
   (value) => {
@@ -140,6 +104,7 @@ watch(
 watch(filterAccount, () => {
   void transactionsStore.load(filteredAccountId.value)
 })
+watch(() => auth.user?.id, closeDetails)
 
 function errorText(error: unknown) {
   return error instanceof Error ? error.message : '請稍後再試。'
@@ -150,54 +115,11 @@ onMounted(() => {
   void transactionsStore.load(filteredAccountId.value)
 })
 
-async function submit() {
-  if (formDisabled.value) return
-  createError.value = ''
-  const amount = form.amount.trim()
-  if (!/^\d{1,13}(?:\.\d{1,2})?$/.test(amount) || !/[1-9]/.test(amount)) {
-    createError.value = '請輸入大於零的金額，整數最多 13 位，小數最多 2 位。'
-    return
-  }
-  if (
-    !source.value ||
-    (form.kind === 'transfer' &&
-      !destinations.value.some((account) => String(account.id) === form.destinationId))
-  ) {
-    createError.value = '請選擇有效的帳戶。'
-    return
-  }
-  if (form.kind !== 'transfer' && !form.category.trim()) {
-    createError.value = '請輸入分類。'
-    return
-  }
-  const date = new Date(form.occurredAt)
-  if (Number.isNaN(date.getTime())) {
-    createError.value = '請選擇有效的交易時間。'
-    return
-  }
-  const details: CreateTransaction = {
-    account_id: source.value.id,
-    amount: form.kind === 'income' ? amount : `-${amount}`,
-    occurred_at: date.toISOString(),
-  }
-  if (form.kind === 'transfer') details.destination_account_id = Number(form.destinationId)
-  if (form.category.trim()) details.category = form.category.trim()
-  if (form.title.trim()) details.title = form.title.trim()
-  if (form.description.trim()) details.description = form.description.trim()
-
+async function submit(details: CreateTransaction) {
   try {
     const transaction = await transactionsStore.create(details)
     if (!transaction) return
-    Object.assign(form, {
-      kind: 'expense',
-      accountId: '',
-      destinationId: '',
-      amount: '',
-      category: '',
-      title: '',
-      description: '',
-      occurredAt: toLocalDateTimeInputValue(new Date()),
-    })
+    createFormKey.value++
     toast.add({ title: '交易已新增。', color: 'success' })
   } catch (error) {
     toast.add({
@@ -205,6 +127,85 @@ async function submit() {
       description: errorText(error),
       color: 'error',
     })
+  }
+}
+
+function transactionTitle(transaction: Transaction) {
+  return transaction.title || '無標題'
+}
+
+async function openDetails(transaction: Transaction, event: MouseEvent) {
+  if (!(event.currentTarget instanceof HTMLButtonElement)) return
+  selected.value = { id: transaction.id, trigger: event.currentTarget }
+  detail.value = undefined
+  detailMode.value = 'show'
+  await loadDetails()
+}
+
+async function loadDetails() {
+  const current = selected.value
+  if (!current) return
+  detailLoading.value = true
+  detailError.value = ''
+  try {
+    const result = await transactionsStore.show(current.id)
+    if (selected.value === current && result) detail.value = result
+  } catch (error) {
+    if (selected.value === current) detailError.value = errorText(error)
+  } finally {
+    if (selected.value === current) detailLoading.value = false
+  }
+}
+
+function closeDetails() {
+  if (!selected.value) return
+  closingTrigger = selected.value.trigger
+  selected.value = undefined
+}
+
+function restoreFocus(event: Event) {
+  event.preventDefault()
+  if (selected.value) return
+  if (closingTrigger?.isConnected) closingTrigger.focus()
+  else transactionsHeading.value?.focus()
+  closingTrigger = undefined
+}
+
+function changeDetailMode(mode: typeof detailMode.value) {
+  detailMode.value = mode
+  detailError.value = ''
+}
+
+async function saveDetails(changes: UpdateTransaction) {
+  const current = selected.value
+  if (!current) return
+  if (Object.keys(changes).length === 0) {
+    changeDetailMode('show')
+    return
+  }
+  detailError.value = ''
+  try {
+    const result = await transactionsStore.update(current.id, changes)
+    if (selected.value !== current || !result) return
+    detail.value = result
+    changeDetailMode('show')
+    toast.add({ title: '交易已更新。', color: 'success' })
+  } catch (error) {
+    if (selected.value === current) detailError.value = errorText(error)
+  }
+}
+
+async function removeDetails() {
+  const current = selected.value
+  if (!current) return
+  detailError.value = ''
+  try {
+    const removed = await transactionsStore.remove(current.id)
+    if (selected.value !== current || !removed) return
+    closeDetails()
+    toast.add({ title: '交易已刪除。', color: 'success' })
+  } catch (error) {
+    if (selected.value === current) detailError.value = errorText(error)
   }
 }
 
@@ -249,120 +250,20 @@ function accountLabel(id: number) {
           沒有可用的帳戶，請先建立帳戶。
           <RouterLink :to="{ name: 'Accounts' }">管理帳戶</RouterLink>
         </p>
-        <p v-if="createError" class="error-alert" role="alert">{{ createError }}</p>
-        <UForm
+        <TransactionForm
+          :key="createFormKey"
           class="finance-form"
-          :state="form"
-          :disabled="formDisabled"
-          :validate-on="[]"
-          @submit="submit"
-        >
-          <UFormField label="交易類型" name="kind">
-            <!-- <USelect
-              id="transaction-kind"
-              v-model="form.kind"
-              class="w-full"
-              portal="#dashboard"
-              :items="transactionKinds"
-            /> -->
-            <URadioGroup
-              id="transaction-kind"
-              v-model="form.kind"
-              :items="transactionKinds"
-              orientation="horizontal"
-              variant="card"
-              indicator="hidden"
-              :ui="{
-                fieldset: 'flex-nowrap',
-                item: 'cursor-pointer min-w-0 flex-1 ks-btn rounded-2xl has-data-[state=checked]:shadow-primary/50',
-              }"
-              class="w-full"
-            ></URadioGroup>
-          </UFormField>
-          <UFormField :label="form.kind === 'transfer' ? '轉出帳戶' : '帳戶'" name="accountId">
-            <USelect
-              id="transaction-source"
-              v-model="selectedAccountId"
-              class="w-full"
-              portal="#dashboard"
-              :items="sourceOptions"
-              placeholder="選擇帳戶"
-              required
-            />
-          </UFormField>
-          <template v-if="form.kind === 'transfer'">
-            <UFormField label="轉入帳戶" name="destinationId">
-              <USelect
-                id="transaction-destination"
-                v-model="form.destinationId"
-                class="w-full"
-                portal="#dashboard"
-                :items="destinationOptions"
-                :disabled="!source || destinations.length === 0"
-                placeholder="選擇轉入帳戶"
-                required
-              />
-            </UFormField>
-            <p v-if="!source" class="text-muted">請先選擇轉出帳戶。</p>
-            <p v-else-if="destinations.length === 0" class="text-muted">
-              沒有其他同幣別的可用帳戶，請先建立帳戶。
-            </p>
-          </template>
-          <UFormField label="金額（正數）" name="amount">
-            <UInput
-              v-model="form.amount"
-              class="w-full"
-              inputmode="decimal"
-              required
-              pattern="[0-9]{1,13}(\.[0-9]{1,2})?"
-              placeholder="0.00"
-            />
-          </UFormField>
-          <UFormField :label="form.kind === 'transfer' ? '分類（選填）' : '分類'" name="category">
-            <UInput
-              v-model="form.category"
-              class="w-full"
-              maxlength="255"
-              :required="form.kind !== 'transfer'"
-            />
-          </UFormField>
-          <UFormField label="標題（選填）" name="title">
-            <UInput v-model="form.title" class="w-full" maxlength="255" />
-          </UFormField>
-          <UFormField label="描述（選填）" name="description">
-            <UTextarea
-              v-model="form.description"
-              class="w-full"
-              :ui="{ base: `${fieldThemeUi.textarea.base} min-h-20 resize-y` }"
-              maxlength="255"
-            />
-          </UFormField>
-          <UFormField label="交易時間" name="occurredAt">
-            <UInput
-              v-model="form.occurredAt"
-              class="w-full"
-              type="datetime-local"
-              step="1"
-              required
-            />
-          </UFormField>
-          <div class="form-actions">
-            <UButton
-              type="submit"
-              color="neutral"
-              :ui="buttonUi"
-              :disabled="
-                formDisabled || (form.kind === 'transfer' && (!source || destinations.length === 0))
-              "
-            >
-              {{ submitting ? '新增中…' : '新增交易' }}
-            </UButton>
-          </div>
-        </UForm>
+          :accounts="activeAccounts"
+          :account-label="accountLabel"
+          :default-account-id="auth.user?.default_account_id"
+          :disabled="accountsUnavailable || submitting || isChanging"
+          :submitting="submitting"
+          @create="submit"
+        />
       </section>
 
       <section class="finance-panel" aria-labelledby="transactions-title">
-        <h2 id="transactions-title">交易紀錄</h2>
+        <h2 id="transactions-title" ref="transactionsHeading" tabindex="-1">交易紀錄</h2>
         <div class="filter-row">
           <UFormField label="篩選帳戶" class="min-w-40 flex-1">
             <USelect
@@ -419,40 +320,140 @@ function accountLabel(id: number) {
           title="這個月沒有交易紀錄 OAO"
           description="試著新增一筆交易！"
         ></UEmpty>
-        <template v-else>
-          <div class="flex flex-col gap-2">
-            <div
-              role="list"
-              class="w-full ks-shadow rounded-2xl px-3 py-2 flex items-center gap-2"
-              v-for="transaction in monthlyTransactions"
-              :key="transaction.id"
+        <ul v-else class="flex flex-col gap-2">
+          <li v-for="transaction in monthlyTransactions" :key="transaction.id">
+            <button
+              type="button"
+              class="ks-shadow flex w-full cursor-pointer items-center gap-2 rounded-2xl px-3 py-2 text-left"
+              :aria-label="`查看交易：${transactionTitle(transaction)}`"
+              aria-haspopup="dialog"
+              @click="openDetails(transaction, $event)"
             >
-              <div class="p-2 rounded-full bg-muted">
+              <span class="rounded-full bg-muted p-2" aria-hidden="true">
                 <UIcon name="i-lucide-dollar-sign" />
-              </div>
-              <div class="flex justify-between w-full">
-                <span>{{ transaction.title ? transaction.title : '無標題' }}</span>
-
-                <div>
+              </span>
+              <span class="flex min-w-0 flex-1 flex-wrap justify-between gap-x-3">
+                <span class="min-w-0 wrap-anywhere">{{ transactionTitle(transaction) }}</span>
+                <span>
                   {{ accountLabel(transaction.account_id) }}
                   <span
                     class="tabular-nums"
                     :class="
-                      transaction.type == 'expense'
+                      transaction.type === 'expense'
                         ? 'text-red-700 dark:text-red-300'
-                        : transaction.type == 'income'
+                        : transaction.type === 'income'
                           ? 'text-green-700 dark:text-green-300'
                           : 'text-primary'
                     "
                     >{{ transaction.amount }}</span
                   >
-                </div>
-              </div>
-            </div>
-          </div>
-        </template>
+                </span>
+              </span>
+            </button>
+          </li>
+        </ul>
       </section>
     </div>
+    <UModal
+      :open="!!selected"
+      :title="detailTitle"
+      :close="!isChanging"
+      :dismissible="!isChanging"
+      :content="{ onCloseAutoFocus: restoreFocus }"
+      portal="#dashboard"
+      scrollable
+      @update:open="(open: boolean) => !open && closeDetails()"
+    >
+      <template #body>
+        <p v-if="detailLoading" class="text-muted" role="status">載入交易明細中…</p>
+        <div v-else class="grid gap-4">
+          <p v-if="detailError" class="error-alert whitespace-pre-line" role="alert">
+            {{ detailError }}
+          </p>
+          <UButton
+            v-if="!detail"
+            type="button"
+            color="neutral"
+            variant="outline"
+            class="justify-self-start"
+            @click="loadDetails"
+          >
+            重新載入交易明細
+          </UButton>
+          <TransactionForm
+            v-else-if="detailMode === 'edit'"
+            :accounts="activeAccounts"
+            :account-label="accountLabel"
+            :transaction="detail"
+            :disabled="accountsUnavailable || submitting || isChanging"
+            :submitting="isChanging"
+            @update="saveDetails"
+            @cancel="changeDetailMode('show')"
+          />
+          <template v-else-if="detailMode === 'delete'">
+            <p>確定要永久刪除「{{ transactionTitle(detail) }}」？此操作無法復原。</p>
+            <div class="flex flex-wrap gap-2">
+              <UButton
+                type="button"
+                color="neutral"
+                variant="ghost"
+                :disabled="isChanging"
+                @click="changeDetailMode('show')"
+              >
+                取消
+              </UButton>
+              <UButton
+                type="button"
+                color="error"
+                :loading="isChanging"
+                :disabled="submitting"
+                @click="removeDetails"
+              >
+                確認刪除
+              </UButton>
+            </div>
+          </template>
+          <template v-else>
+            <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 wrap-anywhere">
+              <dt class="text-muted">標題</dt>
+              <dd>{{ transactionTitle(detail) }}</dd>
+              <dt class="text-muted">交易類型</dt>
+              <dd>{{ transactionKinds[detail.type] }}</dd>
+              <dt class="text-muted">{{ detail.type === 'transfer' ? '轉出帳戶' : '帳戶' }}</dt>
+              <dd>{{ accountLabel(detail.account_id) }}</dd>
+              <template v-if="detail.destination_account_id !== null">
+                <dt class="text-muted">轉入帳戶</dt>
+                <dd>{{ accountLabel(detail.destination_account_id) }}</dd>
+              </template>
+              <dt class="text-muted">金額</dt>
+              <dd class="tabular-nums">{{ detail.amount }}</dd>
+              <dt class="text-muted">分類</dt>
+              <dd>{{ detail.category || '—' }}</dd>
+              <dt class="text-muted">描述</dt>
+              <dd class="whitespace-pre-wrap">{{ detail.description || '—' }}</dd>
+              <dt class="text-muted">交易時間</dt>
+              <dd>{{ formatLocalDateTime(detail.occurred_at) }}</dd>
+            </dl>
+            <div class="flex flex-wrap gap-2">
+              <UButton
+                type="button"
+                color="neutral"
+                :ui="buttonUi"
+                @click="changeDetailMode('edit')"
+                >編輯交易</UButton
+              >
+              <UButton
+                type="button"
+                color="error"
+                variant="outline"
+                @click="changeDetailMode('delete')"
+                >刪除交易</UButton
+              >
+            </div>
+          </template>
+        </div>
+      </template>
+    </UModal>
   </section>
 </template>
 

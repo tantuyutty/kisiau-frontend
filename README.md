@@ -105,22 +105,25 @@ Use `buttonUi` from `src/styles/button.ts` for branded Nuxt UI buttons. Native b
 
 Use `.error-alert` for inline errors and `text-muted` for secondary text. Keep auth-only and finance-only semantic classes in their scoped stylesheets.
 
-| Method | Endpoint                            | Frontend behavior                                                                         |
-| ------ | ----------------------------------- | ----------------------------------------------------------------------------------------- |
-| GET    | `/api/v1/accounts`                  | Show owned accounts, currencies, opening/current balances and archived status             |
-| POST   | `/api/v1/accounts`                  | Create a named account with an uppercase three-letter currency and signed opening balance |
-| PATCH  | `/api/v1/accounts/{account}`        | Save `display_decimal_places` (`0`–`2`) on an owned account                               |
-| PATCH  | `/api/v1/user/default-account`      | Save an active account’s ID as `default_account_id`, or clear it with `null`              |
-| GET    | `/api/v1/transactions?account_id=…` | Show all transactions or filter by account, including incoming transfers                  |
-| POST   | `/api/v1/transactions`              | Record income, expenses and transfers                                                     |
+| Method | Endpoint                             | Frontend behavior                                                                         |
+| ------ | ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/accounts`                   | Show owned accounts, currencies, opening/current balances and archived status             |
+| POST   | `/api/v1/accounts`                   | Create a named account with an uppercase three-letter currency and signed opening balance |
+| PATCH  | `/api/v1/accounts/{account}`         | Save `display_decimal_places` (`0`–`2`) on an owned account                               |
+| PATCH  | `/api/v1/user/default-account`       | Save an active account’s ID as `default_account_id`, or clear it with `null`              |
+| GET    | `/api/v1/transactions?account_id=…`  | Show all transactions or filter by account, including incoming transfers                  |
+| POST   | `/api/v1/transactions`               | Record income, expenses and transfers                                                     |
+| GET    | `/api/v1/transactions/{transaction}` | Open the selected transaction's details from the list                                     |
+| PATCH  | `/api/v1/transactions/{transaction}` | Save changed fields from the transaction editor                                           |
+| DELETE | `/api/v1/transactions/{transaction}` | Permanently remove a transaction after confirmation                                       |
 
 `src/api/finance.ts` models amounts as decimal strings. Enter a positive magnitude in the transaction form: income is sent positive; expenses and transfers are sent negative. The frontend does not send `type` or calculate balances. Income/expenses require a free-text category; transfers require different, active accounts using the same currency. Local transaction times are sent as UTC ISO timestamps and displayed in the browser's timezone.
 
 The transaction list opens to the current month. Use the arrows above the list to move one month at a time. The month filter uses the browser's timezone and applies to the loaded results for the selected account.
 
-Transaction save results appear in Toast notifications. A failed write preserves the form; a successful transaction shows a success Toast even if the following list refresh fails. Refresh errors appear separately, preventing misleading duplicate-entry prompts. Account links open the transaction page with an `account_id` filter.
+Select a transaction in the list to open its details, edit it, or delete it after confirmation. Failed edits preserve the draft and show an inline error. Successful writes show a success Toast even if the following list refresh fails; refresh errors appear separately. Account links open the transaction page with an `account_id` filter.
 
-`src/stores/accounts.ts` and `src/stores/transactions.ts` share backend lists, loading errors and creation flags through Pinia. Each finance page reloads on entry; only the latest list request may update state. Transaction creation refreshes both the current transaction filter and account balances. Form drafts and inline validation errors remain page-local and are discarded on leaving the page.
+`src/stores/accounts.ts` and `src/stores/transactions.ts` share backend lists, loading errors and write flags through Pinia. Each finance page reloads on entry; only the latest list request may update state. Creating, editing, or deleting a transaction refreshes both the current transaction filter and account balances. Form drafts and inline validation errors remain page-local and are discarded on leaving the page.
 
 Confirmed user-id changes (including logout or a 401 session check) reset both finance stores and invalidate pending results. Refreshing the same user retains finance data; failed session checks and failed logout do not clear it. No finance state is persisted to browser storage.
 

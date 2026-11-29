@@ -41,6 +41,8 @@ export interface CreateTransaction {
   occurred_at: string
 }
 
+export type UpdateTransaction = Partial<Omit<Transaction, 'id' | 'type'>>
+
 export async function listAccounts(): Promise<Account[]> {
   const response = await apiRequest('/api/v1/accounts', {
     errorMessage: '無法載入帳戶，請稍後再試。',
@@ -84,4 +86,30 @@ export async function createTransaction(details: CreateTransaction): Promise<Tra
     errorMessage: '無法新增交易，請稍後再試。',
   })
   return response.json()
+}
+
+export async function getTransaction(id: number): Promise<Transaction> {
+  const response = await apiRequest(`/api/v1/transactions/${id}`, {
+    errorMessage: '無法載入交易明細，請稍後再試。',
+  })
+  return response.json()
+}
+
+export async function updateTransaction(
+  id: number,
+  changes: UpdateTransaction,
+): Promise<Transaction> {
+  const response = await apiRequest(`/api/v1/transactions/${id}`, {
+    method: 'PATCH',
+    body: changes,
+    errorMessage: '無法儲存交易，請稍後再試。',
+  })
+  return response.json()
+}
+
+export async function deleteTransaction(id: number): Promise<void> {
+  await apiRequest(`/api/v1/transactions/${id}`, {
+    method: 'DELETE',
+    errorMessage: '無法刪除交易，請稍後再試。',
+  })
 }

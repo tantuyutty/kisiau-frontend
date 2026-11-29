@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { defineComponent, h, nextTick, onBeforeUnmount } from 'vue'
 import { createPinia } from 'pinia'
@@ -7,6 +7,7 @@ import USelect from '@nuxt/ui/components/Select.vue'
 import { useToast } from '@nuxt/ui/composables/useToast'
 import App from '@/App.vue'
 import { useAuthStore } from '@/stores/auth'
+import type { Transaction } from '@/api/finance'
 import AccountsView from '@/views/AccountsView.vue'
 import TransactionsView from '@/views/TransactionsView.vue'
 
@@ -71,6 +72,18 @@ function transactionSelect(view: VueWrapper, id: string) {
 async function choose(view: VueWrapper, id: string, value: string) {
   transactionSelect(view, id).vm.$emit('update:modelValue', value)
   await nextTick()
+}
+
+function transactionDialog() {
+  return new DOMWrapper(dashboard).get('[role="dialog"]')
+}
+
+function dialogButton(label: string) {
+  const button = transactionDialog()
+    .findAll('button')
+    .find((control) => control.text() === label)
+  if (!button) throw new Error(`Missing dialog button: ${label}`)
+  return button
 }
 
 async function openTransactions(defaultAccountId?: number | null) {
@@ -182,16 +195,15 @@ describe('transaction entry', () => {
     ['transfer', '-9999999999999.99'],
   ])('sends exact decimal strings and UTC dates for %s', async (kind, signedAmount) => {
     const view = await openTransactions(2)
-    await choose(view, 'transaction-kind', kind)
+    await view.get(`[role="radio"][value="${kind}"]`).trigger('click')
     await choose(view, 'transaction-source', '1')
     if (kind === 'transfer') {
       const props = transactionSelect(view, 'transaction-destination').props()
       expect('items' in props && props.items).toEqual([{ label: '存款 (TWD)', value: '2' }])
       await choose(view, 'transaction-destination', '2')
     }
-    const inputs = view.findAll('input')
-    await inputs[0]!.setValue('9999999999999.99')
-    await inputs[1]!.setValue(kind === 'transfer' ? '' : '分類')
+    await view.get('input[inputmode="decimal"]').setValue('9999999999999.99')
+    await view.get('input[name="category"]').setValue(kind === 'transfer' ? '' : '分類')
     await view.get('input[type="datetime-local"]').setValue('2026-11-17T09:30:15')
     await view.get('form').trigger('submit')
     await flushPromises()
@@ -203,7 +215,7 @@ describe('transaction entry', () => {
     expect(body).toEqual({
       account_id: 1,
       amount: signedAmount,
-      occurred_at: new Date('2026-11-17T09:30:15').toISOString(),
+      occurred_at: new Date('2026-11-17T09:30:15').toISOString().replace('.000Z', 'Z'),
       ...(kind === 'transfer' ? { destination_account_id: 2 } : { category: '分類' }),
     })
     expect(sent?.[1]?.credentials).toBe('include')
@@ -238,7 +250,9 @@ describe('transaction entry', () => {
     const previous = nav.get('button[aria-label="上一個月"]')
     const next = nav.get('button[aria-label="下一個月"]')
     const visibleTitles = () =>
-      view.findAll('tbody tr').map((row) => row.get('td:nth-child(4)').text())
+      view
+        .findAll('button[aria-haspopup="dialog"]')
+        .map((row) => row.attributes('aria-label')?.slice(5))
 
     expect(nav.text()).toBe('2027 年 1 月')
     expect(visibleTitles()).toEqual(['一月第一筆', '一月最後一筆'])
@@ -297,8 +311,8 @@ describe('transaction entry', () => {
       ]),
     )
     await flushPromises()
-    expect(view.get('tbody').text()).toContain('目前帳戶')
-    expect(view.get('tbody').text()).not.toContain('過期結果')
+    expect(view.find('button[aria-label="查看交易：目前帳戶"]').exists()).toBe(true)
+    expect(view.find('button[aria-label="查看交易：過期結果"]').exists()).toBe(false)
   })
 
   it('preserves entered fields and shows an error toast when a transaction is rejected', async () => {
@@ -311,8 +325,8 @@ describe('transaction entry', () => {
       throw new Error(`Unexpected request: ${String(input)}`)
     })
     await choose(view, 'transaction-source', '1')
-    await view.findAll('input')[0]!.setValue('12.50')
-    await view.findAll('input')[1]!.setValue('餐飲')
+    await view.get('input[inputmode="decimal"]').setValue('12.50')
+    await view.get('input[name="category"]').setValue('餐飲')
     await view.get('form').trigger('submit')
     await flushPromises()
     await vi.waitFor(() => {
@@ -323,8 +337,8 @@ describe('transaction entry', () => {
       )
     })
     expect(view.find('[role="alert"]').exists()).toBe(false)
-    expect((view.findAll('input')[0]!.element as HTMLInputElement).value).toBe('12.50')
-    expect((view.findAll('input')[1]!.element as HTMLInputElement).value).toBe('餐飲')
+    expect(view.get<HTMLInputElement>('input[inputmode="decimal"]').element.value).toBe('12.50')
+    expect(view.get<HTMLInputElement>('input[name="category"]').element.value).toBe('餐飲')
     expect(view.find('[role="status"]').exists()).toBe(false)
   })
 
@@ -338,8 +352,8 @@ describe('transaction entry', () => {
       return Response.json({}, { status: 503 })
     })
     await choose(view, 'transaction-source', '1')
-    await view.findAll('input')[0]!.setValue('12.50')
-    await view.findAll('input')[1]!.setValue('餐飲')
+    await view.get('input[inputmode="decimal"]').setValue('12.50')
+    await view.get('input[name="category"]').setValue('餐飲')
     await view.get('form').trigger('submit')
     await flushPromises()
     await vi.waitFor(() => {
@@ -351,8 +365,8 @@ describe('transaction entry', () => {
       expect.stringContaining('無法載入帳戶'),
       expect.stringContaining('無法載入交易'),
     ])
-    expect((view.findAll('input')[0]!.element as HTMLInputElement).value).toBe('')
-    expect((view.findAll('input')[1]!.element as HTMLInputElement).value).toBe('')
+    expect(view.get<HTMLInputElement>('input[inputmode="decimal"]').element.value).toBe('')
+    expect(view.get<HTMLInputElement>('input[name="category"]').element.value).toBe('')
     expect(fetchMock.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1)
   })
 
@@ -375,5 +389,122 @@ describe('transaction entry', () => {
     await flushPromises()
     expect(view.find('[role="alert"]').exists()).toBe(false)
     expect(view.text()).toContain('這個月沒有交易紀錄')
+  })
+})
+
+describe('transaction details', () => {
+  const transfer: Transaction = {
+    id: 17,
+    type: 'transfer',
+    account_id: 1,
+    destination_account_id: 2,
+    amount: '-12.50',
+    title: '轉帳',
+    category: null,
+    description: '原始備註',
+    occurred_at: '2026-11-17T01:30:00.000000Z',
+  }
+
+  beforeEach(() => {
+    vi.setSystemTime(new Date(2026, 10, 17, 12))
+  })
+
+  it('loads fresh details and saves only changed fields when converting a transfer to an expense', async () => {
+    let saved = transfer
+    fetchMock.mockImplementation(async (input, options) => {
+      if (input === '/sanctum/csrf-cookie') return new Response(null, { status: 204 })
+      if (input === '/api/v1/accounts') return Response.json(accounts)
+      if (input === '/api/v1/transactions') {
+        return Response.json([saved === transfer ? { ...transfer, description: null } : saved])
+      }
+      if (input === '/api/v1/transactions/17') {
+        if (options?.method === 'PATCH') {
+          const changes = JSON.parse(String(options.body))
+          expect(changes).toEqual({
+            destination_account_id: null,
+            category: '餐飲',
+            description: null,
+          })
+          saved = { ...transfer, ...changes, type: 'expense' }
+        }
+        return Response.json(saved)
+      }
+      throw new Error(`Unexpected request: ${String(input)}`)
+    })
+    const view = await openTransactions()
+
+    await view.get('button[aria-label="查看交易：轉帳"]').trigger('click')
+    await flushPromises()
+    expect(transactionDialog().text()).toContain('原始備註')
+    expect(transactionDialog().text()).toContain('存款 (TWD)')
+
+    await dialogButton('編輯交易').trigger('click')
+    await transactionDialog().get('[role="radio"][value="expense"]').trigger('click')
+    await transactionDialog().get('input[name="category"]').setValue('餐飲')
+    await transactionDialog().get('textarea').setValue('')
+    await transactionDialog().get('form').trigger('submit')
+    await flushPromises()
+
+    expect(transactionDialog().text()).toContain('支出')
+    expect(transactionDialog().text()).toContain('餐飲')
+    expect(transactionDialog().text()).not.toContain('轉入帳戶')
+    expect(transactionDialog().text()).not.toContain('原始備註')
+  })
+
+  it('keeps the edit draft and displays a rejected update without refreshing the list', async () => {
+    fetchMock.mockImplementation(async (input, options) => {
+      if (input === '/api/v1/accounts') return Response.json(accounts)
+      if (input === '/api/v1/transactions') return Response.json([transfer])
+      if (input === '/sanctum/csrf-cookie') return new Response(null, { status: 204 })
+      if (input === '/api/v1/transactions/17') {
+        return options?.method === 'PATCH'
+          ? Response.json({ errors: { title: ['無法使用此標題。'] } }, { status: 422 })
+          : Response.json(transfer)
+      }
+      throw new Error(`Unexpected request: ${String(input)}`)
+    })
+    const view = await openTransactions()
+    await view.get('button[aria-label="查看交易：轉帳"]').trigger('click')
+    await flushPromises()
+    await dialogButton('編輯交易').trigger('click')
+    await transactionDialog().get('input[name="title"]').setValue('保留這個草稿')
+
+    await transactionDialog().get('form').trigger('submit')
+    await flushPromises()
+
+    expect(transactionDialog().get('[role="alert"]').text()).toBe('無法使用此標題。')
+    expect(transactionDialog().get<HTMLInputElement>('input[name="title"]').element.value).toBe(
+      '保留這個草稿',
+    )
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/transactions')).toHaveLength(1)
+  })
+
+  it('deletes only after confirmation and refreshes the list and balances after a 204', async () => {
+    let deleted = false
+    fetchMock.mockImplementation(async (input, options) => {
+      if (input === '/api/v1/accounts') return Response.json(accounts)
+      if (input === '/api/v1/transactions') return Response.json(deleted ? [] : [transfer])
+      if (input === '/sanctum/csrf-cookie') return new Response(null, { status: 204 })
+      if (input === '/api/v1/transactions/17') {
+        if (options?.method !== 'DELETE') return Response.json(transfer)
+        expect(options.headers).toMatchObject({ 'X-XSRF-TOKEN': 'csrf=value' })
+        deleted = true
+        return new Response(null, { status: 204 })
+      }
+      throw new Error(`Unexpected request: ${String(input)}`)
+    })
+    const view = await openTransactions()
+    await view.get('button[aria-label="查看交易：轉帳"]').trigger('click')
+    await flushPromises()
+    await dialogButton('刪除交易').trigger('click')
+    await dialogButton('取消').trigger('click')
+    expect(deleted).toBe(false)
+    await dialogButton('刪除交易').trigger('click')
+
+    await dialogButton('確認刪除').trigger('click')
+    await flushPromises()
+
+    expect(view.text()).toContain('這個月沒有交易紀錄')
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/accounts')).toHaveLength(2)
   })
 })
