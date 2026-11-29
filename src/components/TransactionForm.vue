@@ -11,17 +11,17 @@ const props = defineProps<{
   defaultAccountId?: number | null
   transaction?: Transaction
   disabled: boolean
-  submitting: boolean
+  submitting?: boolean
 }>()
 const emit = defineEmits<{
   create: [details: CreateTransaction]
   update: [details: UpdateTransaction]
-  cancel: []
 }>()
 
 const original = props.transaction
 const originalTime = original ? toLocalDateTimeInputValue(new Date(original.occurred_at)) : ''
 const idPrefix = original ? 'edit-transaction' : 'transaction'
+const formId = `${idPrefix}-form`
 const portal = original ? false : '#dashboard'
 const transactionKinds = [
   { label: '收入', value: 'income' },
@@ -64,6 +64,13 @@ const sourceOptions = computed(() =>
 const destinationOptions = computed(() =>
   destinations.value.map(({ id }) => ({ label: props.accountLabel(id), value: String(id) })),
 )
+const submitDisabled = computed(
+  () =>
+    props.disabled ||
+    (form.kind === 'transfer' && (!source.value || destinations.value.length === 0)),
+)
+defineExpose({ formId, submitDisabled })
+
 watch([() => form.kind, selectedAccountId], () => {
   if (
     form.kind !== 'transfer' ||
@@ -135,7 +142,7 @@ function submit() {
 
 <template>
   <UForm
-    :id="`${idPrefix}-form`"
+    :id="formId"
     class="grid gap-4"
     :state="form"
     :disabled="disabled"
@@ -219,24 +226,9 @@ function submit() {
     <UFormField label="交易時間" name="occurredAt">
       <UInput v-model="form.occurredAt" class="w-full" type="datetime-local" step="1" required />
     </UFormField>
-    <div class="mb-4 flex flex-wrap items-center gap-3">
-      <UButton
-        v-if="original"
-        type="button"
-        color="neutral"
-        variant="ghost"
-        :disabled="submitting"
-        @click="emit('cancel')"
-      >
-        取消
-      </UButton>
-      <UButton
-        type="submit"
-        color="neutral"
-        :ui="buttonUi"
-        :disabled="disabled || (form.kind === 'transfer' && (!source || destinations.length === 0))"
-      >
-        {{ original ? (submitting ? '儲存中…' : '儲存變更') : submitting ? '新增中…' : '新增交易' }}
+    <div v-if="!original" class="mb-4 flex flex-wrap items-center gap-3">
+      <UButton type="submit" color="neutral" :ui="buttonUi" :disabled="submitDisabled">
+        {{ submitting ? '新增中…' : '新增交易' }}
       </UButton>
     </div>
   </UForm>

@@ -80,6 +80,7 @@ function transactionDialog() {
 
 function dialogButton(label: string) {
   const button = transactionDialog()
+    .get('[data-slot="footer"]')
     .findAll('button')
     .find((control) => control.text() === label)
   if (!button) throw new Error(`Missing dialog button: ${label}`)
@@ -270,6 +271,46 @@ describe('transaction entry', () => {
     expect(view.text()).toContain('這個月沒有交易紀錄')
   })
 
+  it('formats every transaction using its source account even when filtering incoming transfers', async () => {
+    vi.setSystemTime(new Date(2026, 10, 17, 12))
+    const transactions = [
+      { id: 1, title: '收入', type: 'income', account_id: 1, amount: '12.56' },
+      { id: 2, title: '支出', type: 'expense', account_id: 2, amount: '-12.56' },
+      {
+        id: 3,
+        title: '轉帳',
+        type: 'transfer',
+        account_id: 1,
+        destination_account_id: 2,
+        amount: '-12.56',
+      },
+    ].map((transaction) => ({ occurred_at: '2026-11-17T01:00:00Z', ...transaction }))
+    fetchMock.mockImplementation(async (input) => {
+      if (input === '/api/v1/accounts') {
+        return Response.json(
+          accounts.map((account) => ({
+            ...account,
+            display_decimal_places: account.id === 1 ? 0 : account.id === 2 ? 1 : 2,
+          })),
+        )
+      }
+      if (input === '/api/v1/transactions') return Response.json(transactions)
+      if (input === '/api/v1/transactions?account_id=2') return Response.json(transactions.slice(1))
+      throw new Error(`Unexpected request: ${String(input)}`)
+    })
+    const view = await openTransactions()
+    const amountFor = (title: string) =>
+      view.get(`button[aria-label="查看交易：${title}"] .tabular-nums`).text()
+
+    expect(amountFor('收入')).toBe('13')
+    expect(amountFor('支出')).toBe('-12.6')
+    expect(amountFor('轉帳')).toBe('-13')
+
+    await choose(view, 'transaction-filter', '2')
+    await flushPromises()
+    expect(amountFor('轉帳')).toBe('-13')
+  })
+
   it("does not replace the selected account's transactions with a stale response", async () => {
     vi.setSystemTime(new Date(2026, 10, 17, 12))
     const view = await openTransactions()
@@ -413,7 +454,15 @@ describe('transaction details', () => {
     let saved = transfer
     fetchMock.mockImplementation(async (input, options) => {
       if (input === '/sanctum/csrf-cookie') return new Response(null, { status: 204 })
-      if (input === '/api/v1/accounts') return Response.json(accounts)
+      if (input === '/api/v1/accounts') {
+        return Response.json(
+          accounts.map((account) =>
+            account.id === transfer.account_id
+              ? { ...account, display_decimal_places: 0 }
+              : account,
+          ),
+        )
+      }
       if (input === '/api/v1/transactions') {
         return Response.json([saved === transfer ? { ...transfer, description: null } : saved])
       }
@@ -437,12 +486,19 @@ describe('transaction details', () => {
     await flushPromises()
     expect(transactionDialog().text()).toContain('原始備註')
     expect(transactionDialog().text()).toContain('存款 (TWD)')
+    expect(transactionDialog().get('dd.tabular-nums').text()).toBe('-13')
 
     await dialogButton('編輯交易').trigger('click')
+    expect(
+      transactionDialog().get<HTMLInputElement>('input[inputmode="decimal"]').element.value,
+    ).toBe('12.50')
     await transactionDialog().get('[role="radio"][value="expense"]').trigger('click')
     await transactionDialog().get('input[name="category"]').setValue('餐飲')
     await transactionDialog().get('textarea').setValue('')
-    await transactionDialog().get('form').trigger('submit')
+    const save = transactionDialog().get<HTMLButtonElement>(
+      '[data-slot="footer"] button[type="submit"]',
+    )
+    save.element.click()
     await flushPromises()
 
     expect(transactionDialog().text()).toContain('支出')

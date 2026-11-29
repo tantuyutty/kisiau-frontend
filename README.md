@@ -101,7 +101,7 @@ Account and transaction forms use Nuxt UI's `UForm`, `UFormField`, and form cont
 
 Auth and dashboard layouts use `UTheme` to share `UInput` and `UTextarea` styles and sizing from `src/styles/field.ts`.
 
-Use `buttonUi` from `src/styles/button.ts` for branded Nuxt UI buttons. Native buttons and button-styled links use `.ks-btn`; keep layout on the caller and leave other Nuxt UI button variants unchanged.
+Use `buttonUi` from `src/styles/button.ts` for branded Nuxt UI buttons, `ghostButtonUi` with `color="neutral"` and `variant="ghost"` for quiet secondary actions, or `dangerButtonUi` with `color="error"` for destructive actions. Use the soft variant to open the delete confirmation and the solid variant to confirm. Native buttons and button-styled links use `.ks-btn`; keep layout on the caller.
 
 Use `.error-alert` for inline errors and `text-muted` for secondary text. Keep auth-only and finance-only semantic classes in their scoped stylesheets.
 
@@ -122,6 +122,8 @@ Use `.error-alert` for inline errors and `text-muted` for secondary text. Keep a
 The transaction list opens to the current month. Use the arrows above the list to move one month at a time. The month filter uses the browser's timezone and applies to the loaded results for the selected account.
 
 Select a transaction in the list to open its details, edit it, or delete it after confirmation. Failed edits preserve the draft and show an inline error. Successful writes show a success Toast even if the following list refresh fails; refresh errors appear separately. Account links open the transaction page with an `account_id` filter.
+
+`TransactionsView.vue` coordinates account filters and transaction creation. `TransactionList.vue` handles month navigation and transaction rows. `TransactionDetailsDialog.vue` puts transaction actions in the modal footer; its save button submits the same `TransactionForm.vue` used for creation.
 
 `src/stores/accounts.ts` and `src/stores/transactions.ts` share backend lists, loading errors and write flags through Pinia. Each finance page reloads on entry; only the latest list request may update state. Creating, editing, or deleting a transaction refreshes both the current transaction filter and account balances. Form drafts and inline validation errors remain page-local and are discarded on leaving the page.
 
