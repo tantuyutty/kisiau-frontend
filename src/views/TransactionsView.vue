@@ -410,7 +410,7 @@ function accountLabel(id: number) {
           <div class="flex flex-col gap-2">
             <div
               role="list"
-              class="w-full border-2 ks-shadow rounded-2xl px-3 py-2 flex items-center gap-2"
+              class="w-full ks-shadow rounded-2xl px-3 py-2 flex items-center gap-2"
               v-for="transaction in monthlyTransactions"
               :key="transaction.id"
             >
