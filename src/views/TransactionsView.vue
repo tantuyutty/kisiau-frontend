@@ -322,12 +322,13 @@ function accountLabel(id: number) {
         ></UEmpty>
         <ul v-else class="flex flex-col gap-2">
           <li v-for="transaction in monthlyTransactions" :key="transaction.id">
-            <button
+            <UButton
               type="button"
               class="ks-shadow flex w-full cursor-pointer items-center gap-2 rounded-2xl px-3 py-2 text-left"
               :aria-label="`查看交易：${transactionTitle(transaction)}`"
               aria-haspopup="dialog"
               @click="openDetails(transaction, $event)"
+              :ui="{ ...buttonUi }"
             >
               <span class="rounded-full bg-muted p-2" aria-hidden="true">
                 <UIcon name="i-lucide-dollar-sign" />
@@ -349,7 +350,7 @@ function accountLabel(id: number) {
                   >
                 </span>
               </span>
-            </button>
+            </UButton>
           </li>
         </ul>
       </section>
