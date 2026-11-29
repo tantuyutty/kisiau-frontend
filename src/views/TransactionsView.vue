@@ -258,13 +258,26 @@ function accountLabel(id: number) {
           @submit="submit"
         >
           <UFormField label="交易類型" name="kind">
-            <USelect
+            <!-- <USelect
               id="transaction-kind"
               v-model="form.kind"
               class="w-full"
               portal="#dashboard"
               :items="transactionKinds"
-            />
+            /> -->
+            <URadioGroup
+              id="transaction-kind"
+              v-model="form.kind"
+              :items="transactionKinds"
+              orientation="horizontal"
+              variant="card"
+              indicator="hidden"
+              :ui="{
+                fieldset: 'flex-nowrap',
+                item: 'cursor-pointer min-w-0 flex-1 ks-btn rounded-2xl has-data-[state=checked]:shadow-primary/50',
+              }"
+              class="w-full"
+            ></URadioGroup>
           </UFormField>
           <UFormField :label="form.kind === 'transfer' ? '轉出帳戶' : '帳戶'" name="accountId">
             <USelect
