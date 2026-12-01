@@ -53,6 +53,17 @@ const handleRegister = async () => {
     {{ errorMessage }}
   </div>
 
+  <UAlert
+    v-if="errorMessage"
+    role="alert"
+    color="error"
+    variant="subtle"
+    :title="errorMessage || '無法註冊，請稍後再試。'"
+    description="請檢查帳號密碼"
+    icon="i-lucide-alert-circle"
+    :ui="{ root: 'my-3' }"
+  />
+
   <UForm
     class="space-y-4"
     :state="form"

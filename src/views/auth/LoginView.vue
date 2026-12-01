@@ -43,9 +43,16 @@ async function handleLogin(event: FormSubmitEvent<Schema>) {
   <h2 class="auth-title">登入 kisiau</h2>
 
   <!-- 錯誤訊息提示區 -->
-  <div v-if="errorMessage || route.query.session_error === '1'" class="error-alert" role="alert">
-    {{ errorMessage || '無法確認登入狀態，請稍後再試。' }}
-  </div>
+  <UAlert
+    v-if="errorMessage || route.query.session_error === '1'"
+    role="alert"
+    color="error"
+    variant="subtle"
+    :title="errorMessage || '無法確認登入狀態，請稍後再試。'"
+    description="請檢查帳號密碼"
+    icon="i-lucide-alert-circle"
+    :ui="{ root: 'my-3' }"
+  />
 
   <UForm
     v-slot="{ loading }"
