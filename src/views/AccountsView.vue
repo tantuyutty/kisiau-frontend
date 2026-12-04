@@ -168,12 +168,7 @@ onMounted(() => {
           @submit="handleCreate"
         >
           <UFormField label="帳戶名稱" name="name">
-            <UInput
-              v-model.trim="form.name"
-              class="w-full"
-              maxlength="255"
-              required
-            />
+            <UInput v-model.trim="form.name" class="w-full" maxlength="255" required />
           </UFormField>
           <UFormField label="幣別" name="currency">
             <UInput

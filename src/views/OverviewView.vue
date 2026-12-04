@@ -11,5 +11,5 @@ const auth = useAuthStore()
     </h1>
   </header>
 
-  <AccountsOverview></AccountsOverview>
+  <AccountsOverview />
 </template>
