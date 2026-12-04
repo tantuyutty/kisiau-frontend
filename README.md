@@ -97,9 +97,7 @@ On the Accounts page, **預設帳戶** saves immediately when changed. Select **
 
 The Accounts page uses `USelect` for both settings and shows save results and load failures through Toast notifications.
 
-Account and transaction forms use Nuxt UI's `UForm`, `UFormField`, and form controls. `DashboardLayout` provides the shared `USelect` slot styles from `src/styles/select.ts` through `UTheme`. Dashboard menus are portalled into `#dashboard` so they inherit its color scheme.
-
-Auth and dashboard layouts use `UTheme` to share `UInput` and `UTextarea` styles and sizing from `src/styles/field.ts`.
+Account and transaction forms use Nuxt UI's `UForm`, `UFormField`, and form controls. `UInput`, `UTextarea`, and `USelect` share site-wide styles; text inputs and textareas default to size `lg`. Dashboard menus are portalled into `#dashboard` so they inherit its color scheme.
 
 Use `buttonUi` from `src/styles/button.ts` for branded Nuxt UI buttons, `ghostButtonUi` with `color="neutral"` and `variant="ghost"` for quiet secondary actions, or `dangerButtonUi` with `color="error"` for destructive actions. Use the soft variant to open the delete confirmation and the solid variant to confirm. Native buttons and button-styled links use `.ks-btn`; keep layout on the caller.
 
@@ -135,12 +133,6 @@ Run `php artisan migrate --no-interaction` in `kisiau-backend` to add account di
 
 ```sh
 pnpm build
-```
-
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-pnpm test:unit
 ```
 
 ### Lint with [ESLint](https://eslint.org/)

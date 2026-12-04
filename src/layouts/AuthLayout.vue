@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { fieldThemeProps, fieldThemeUi } from '@/styles/field'
 import { MoveLeft } from '@lucide/vue'
 </script>
 
@@ -10,10 +9,9 @@ import { MoveLeft } from '@lucide/vue'
         <MoveLeft :size="12" />
         回到首頁
       </RouterLink>
-
-      <UTheme :ui="fieldThemeUi" :props="fieldThemeProps">
+      <main>
         <RouterView />
-      </UTheme>
+      </main>
     </div>
   </div>
 </template>

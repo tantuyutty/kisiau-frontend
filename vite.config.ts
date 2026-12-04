@@ -5,6 +5,8 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 import ui from '@nuxt/ui/vite'
+import { fieldTheme } from './src/styles/field.ts'
+import { SelectUi } from './src/styles/select.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -18,6 +20,9 @@ export default defineConfig({
         colors: {
           neutral: 'neutral',
         },
+        input: fieldTheme,
+        textarea: fieldTheme,
+        select: { compoundVariants: [{ class: SelectUi }] },
       },
     }),
   ],

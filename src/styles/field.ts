@@ -9,7 +9,8 @@ const fieldUi = {
     ' transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120',
 } satisfies NonNullable<InputProps['ui']>
 
-const fieldProps = { size: 'lg' } as const
-
-export const fieldThemeUi = { input: fieldUi, textarea: fieldUi }
-export const fieldThemeProps = { input: fieldProps, textarea: fieldProps }
+export const fieldTheme = {
+  defaultVariants: { size: 'lg' as const },
+  // Apply the branded styles after Nuxt UI's size and focus variants.
+  compoundVariants: [{ class: fieldUi }],
+}

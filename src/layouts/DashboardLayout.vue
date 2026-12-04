@@ -5,8 +5,6 @@ import { useToast } from '@nuxt/ui/composables/useToast'
 import { useDashboardColorMode } from '@/composables/dashboard-color-mode'
 import { useAuthStore } from '@/stores/auth'
 import { buttonUi } from '@/styles/button'
-import { fieldThemeProps, fieldThemeUi } from '@/styles/field'
-import { SelectUi } from '@/styles/select'
 import { ArrowLeftRight, House, Menu, PanelLeftClose, PanelLeftOpen, Wallet, X } from '@lucide/vue'
 
 const overview = { name: 'Overview', label: '總覽', icon: House } as const
@@ -17,7 +15,6 @@ const navItems = [
 ] as const
 
 const settingsPopoverContent = { side: 'top', align: 'start', 'aria-label': '個人設置' } as const
-const dashboardUi = { ...fieldThemeUi, select: SelectUi }
 
 const { state: dashboardColorMode } = useDashboardColorMode()
 const auth = useAuthStore()
@@ -213,9 +210,7 @@ const handleLogout = async () => {
       </template>
     </UDashboardSidebar>
     <main>
-      <UTheme :ui="dashboardUi" :props="fieldThemeProps">
-        <RouterView />
-      </UTheme>
+      <RouterView />
     </main>
   </UDashboardGroup>
 </template>

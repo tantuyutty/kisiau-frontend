@@ -2,7 +2,6 @@
 import { computed, reactive, ref, watch } from 'vue'
 import type { Account, CreateTransaction, Transaction, UpdateTransaction } from '@/api/finance'
 import { buttonUi } from '@/styles/button'
-import { fieldThemeUi } from '@/styles/field'
 import { toLocalDateTimeInputValue } from '@/utils/date-time'
 
 const props = defineProps<{
@@ -219,7 +218,7 @@ function submit() {
       <UTextarea
         v-model="form.description"
         class="w-full"
-        :ui="{ base: `${fieldThemeUi.textarea.base} min-h-20 resize-y` }"
+        :ui="{ base: 'min-h-20 resize-y' }"
         maxlength="255"
       />
     </UFormField>

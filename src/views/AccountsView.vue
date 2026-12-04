@@ -6,7 +6,6 @@ import type { Account, DisplayDecimalPlaces } from '@/api/finance'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
 import { buttonUi } from '@/styles/button'
-import { SelectUi } from '@/styles/select'
 import { formatAmount } from '@/utils/finance-format'
 
 const accountsStore = useAccountsStore()
@@ -251,9 +250,7 @@ onMounted(() => {
                   <USelect
                     :aria-label="`${account.name}的顯示小數位數`"
                     portal="#dashboard"
-                    :ui="{
-                      content: `${SelectUi.content} w-max min-w-(--reka-select-trigger-width)`,
-                    }"
+                    :ui="{ content: 'w-max min-w-(--reka-select-trigger-width)' }"
                     :items="displayDecimalOptions"
                     :model-value="account.display_decimal_places"
                     :disabled="isLoading || isSubmitting || isUpdatingDisplay"
