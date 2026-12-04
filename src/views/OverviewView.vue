@@ -6,7 +6,7 @@ const auth = useAuthStore()
 
 <template>
   <header class="page-heading">
-    <h1 class="page-title mb-2">
+    <h1 class="page-title">
       你好！<span v-if="auth.user">{{ auth.user.name }}</span>
     </h1>
   </header>
