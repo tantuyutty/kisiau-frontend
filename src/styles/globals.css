@@ -58,24 +58,62 @@
 
 @layer components {
   .ks-btn {
-    @apply px-3 py-2 whitespace-nowrap font-bold tracking-tighter bg-default text-default leading-6 rounded-2xl outline-0 ks-shadow select-none transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
-
-    &:hover {
-      @apply bg-muted;
-    }
-    &:focus-visible {
-      @apply outline-2 outline-black/50 dark:outline-white/50;
-    }
-    &:active:not(:disabled) {
-      @apply translate-y-0.5 shadow-none;
-    }
-    &:disabled {
-      @apply bg-muted cursor-not-allowed;
-    }
+    @apply rounded-md;
   }
 
   .error-alert {
     @apply my-3 border-s-[3px] bg-red-50 p-3 whitespace-pre-line wrap-anywhere text-red-700 dark:bg-red-950 dark:text-red-200;
+  }
+}
+
+/* Keep the radius overridable; place the branded skin after Nuxt UI's utilities. */
+@layer utilities {
+  .ks-btn {
+    @apply px-3 py-2 whitespace-nowrap font-bold tracking-tighter leading-6 select-none transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
+
+    &:not(:where(.ks-btn-ghost, .ks-btn-danger)) {
+      @apply bg-default text-default outline-0 ks-shadow;
+
+      @variant hover {
+        @apply bg-muted;
+      }
+
+      &:is(:active, :disabled, [aria-disabled='true']) {
+        @apply bg-muted;
+      }
+
+      &:focus-visible {
+        @apply outline-2 outline-black/50 dark:outline-white/50;
+      }
+    }
+
+    &.ks-btn-ghost {
+      @apply border-2 border-muted shadow-[0_2px_0_var(--ui-border-muted)];
+
+      &:active {
+        @apply bg-accented;
+      }
+
+      &:focus-visible {
+        @apply outline-inverted/60 outline-offset-2;
+      }
+    }
+
+    &.ks-btn-danger {
+      @apply [--ui-error:var(--ui-color-error-800)] dark:[--ui-error:var(--ui-color-error-300)] border-2 border-error/60 shadow-[0_2px_0_var(--ui-error)];
+
+      &:focus-visible {
+        @apply outline-error outline-offset-2;
+      }
+    }
+
+    &:active:where(:not(:disabled, [aria-disabled='true'])) {
+      @apply translate-y-0.5 shadow-none;
+    }
+
+    &:is(:disabled, [aria-disabled='true']) {
+      @apply cursor-not-allowed;
+    }
   }
 }
 

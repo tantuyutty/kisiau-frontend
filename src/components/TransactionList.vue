@@ -98,7 +98,7 @@ function selectTransaction(id: number, event: MouseEvent) {
     <li v-for="transaction in monthlyTransactions" :key="transaction.id">
       <UButton
         type="button"
-        class="ks-shadow flex w-full cursor-pointer items-center gap-2 rounded-2xl px-3 py-2 text-left"
+        class="flex w-full items-center gap-2 rounded-2xl text-left"
         :aria-label="`查看交易：${transaction.title || transaction.category}`"
         aria-haspopup="dialog"
         :ui="buttonUi"

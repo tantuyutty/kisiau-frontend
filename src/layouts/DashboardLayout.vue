@@ -139,13 +139,13 @@ const handleLogout = async () => {
 
       <template #footer="{ collapsed, collapse }">
         <UButton
-          class="ks-btn sidebar-collapse"
+          class="sidebar-collapse"
           type="button"
           :aria-expanded="!collapsed"
           :aria-label="collapsed ? '展開側欄' : '收合側欄'"
           :title="collapsed ? '展開側欄' : '收合側欄'"
           @click="collapse(!collapsed)"
-          :ui="{ ...buttonUi }"
+          :ui="buttonUi"
         >
           <PanelLeftOpen v-if="collapsed" :size="20" aria-hidden="true" />
           <PanelLeftClose v-else :size="20" aria-hidden="true" />
