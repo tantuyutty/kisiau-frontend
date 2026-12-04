@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth'
+import { SelectUi } from '@/styles/select'
 
 const auth = useAuthStore()
 </script>
@@ -13,7 +14,17 @@ const auth = useAuthStore()
     </RouterLink>
     <ul class="menu-list">
       <li class="menu-item flex items-center">
-        <UColorModeSwitch aria-label="深色模式" />
+        <UColorModeSelect
+          aria-label="主題"
+          :trailing="false"
+          :ui="{
+            ...SelectUi,
+            leading: 'static ps-0',
+            value: 'sr-only',
+            content: `${SelectUi.content} w-max min-w-36`,
+          }"
+          class="size-10 justify-center p-0"
+        />
       </li>
       <li v-if="auth.user" class="menu-item">
         <RouterLink class="ks-btn block" :to="{ name: 'Overview' }">去記帳！</RouterLink>

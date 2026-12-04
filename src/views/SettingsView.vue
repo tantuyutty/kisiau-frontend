@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth'
+import { SelectUi } from '@/styles/select'
 
 const auth = useAuthStore()
 </script>
@@ -35,7 +36,7 @@ const auth = useAuthStore()
         }"
       >
         <UFormField orientation="horizontal" label="主題">
-          <UColorModeSelect :search-input="false" class="w-48" />
+          <UColorModeSelect :ui="SelectUi" class="w-48 ps-9" />
         </UFormField>
       </UCard>
     </fieldset>
