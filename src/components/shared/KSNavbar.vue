@@ -7,13 +7,14 @@ const auth = useAuthStore()
 <template>
   <nav aria-label="頁面導覽">
     <RouterLink :to="{ name: 'Landing' }" id="site-title">
-      <picture>
-        <source srcset="/icon-dark.svg" media="(prefers-color-scheme: dark)" />
-        <img src="/icon-light.svg" alt="" width="40" height="40" />
-      </picture>
+      <img src="/icon-light.svg" alt="" width="40" height="40" class="dark:hidden" />
+      <img src="/icon-dark.svg" alt="" width="40" height="40" class="hidden dark:block" />
       <h2 class="px-2 text-xl tracking-tighter">kisiau</h2>
     </RouterLink>
     <ul class="menu-list">
+      <li class="menu-item flex items-center">
+        <UColorModeSwitch aria-label="深色模式" />
+      </li>
       <li v-if="auth.user" class="menu-item">
         <RouterLink class="ks-btn block" :to="{ name: 'Overview' }">去記帳！</RouterLink>
       </li>

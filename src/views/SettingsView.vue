@@ -1,14 +1,7 @@
 <script setup lang="ts">
-import { useDashboardColorMode } from '@/composables/dashboard-color-mode'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
-const { store: theme } = useDashboardColorMode()
-const themeOptions = [
-  { label: 'System', value: 'auto' },
-  { label: 'Light', value: 'light' },
-  { label: 'Dark', value: 'dark' },
-]
 </script>
 
 <template>
@@ -42,18 +35,9 @@ const themeOptions = [
         }"
       >
         <UFormField orientation="horizontal" label="主題">
-          <USelect portal="#dashboard" v-model="theme" :items="themeOptions" class="w-48" />
+          <UColorModeSelect :search-input="false" class="w-48" />
         </UFormField>
       </UCard>
     </fieldset>
   </div>
-  <!-- <URadioGroup
-    v-model="theme"
-    :items="themeOptions"
-    aria-label="主題"
-    legend="主題"
-    orientation="horizontal"
-    indicator="hidden"
-    variant="table"
-  /> -->
 </template>

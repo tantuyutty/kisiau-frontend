@@ -37,12 +37,16 @@
 }
 
 :root {
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  color-scheme: light;
   --ui-primary: #b79900;
   --ui-text: var(--ui-color-neutral-700);
   --ui-border: #1a1a1a;
 }
 
-.dark {
+:root.dark {
+  color-scheme: dark;
   --ui-primary: #efd556;
   --ui-text: var(--ui-color-neutral-200);
   --ui-border: #888888;

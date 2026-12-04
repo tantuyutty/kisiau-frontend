@@ -2,7 +2,6 @@
 import { ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from '@nuxt/ui/composables/useToast'
-import { useDashboardColorMode } from '@/composables/dashboard-color-mode'
 import { useAuthStore } from '@/stores/auth'
 import { buttonUi } from '@/styles/button'
 import { ArrowLeftRight, House, Menu, PanelLeftClose, PanelLeftOpen, Wallet, X } from '@lucide/vue'
@@ -16,7 +15,6 @@ const navItems = [
 
 const settingsPopoverContent = { side: 'top', align: 'start', 'aria-label': '個人設置' } as const
 
-const { state: dashboardColorMode } = useDashboardColorMode()
 const auth = useAuthStore()
 const router = useRouter()
 const mobileNavOpen = ref(false)
@@ -66,13 +64,7 @@ const handleLogout = async () => {
 </script>
 
 <template>
-  <UDashboardGroup
-    id="dashboard"
-    class="static dashboard-layout"
-    :class="{ dark: dashboardColorMode === 'dark' }"
-    unit="px"
-    storage="local"
-  >
+  <UDashboardGroup id="dashboard" class="static dashboard-layout" unit="px" storage="local">
     <div ref="mobileNav" class="dashboard-mobile-nav">
       <UDashboardSidebarToggle
         class="mobile-nav-toggle text-base"
@@ -225,13 +217,8 @@ const handleLogout = async () => {
   grid-template-rows: minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
-  color-scheme: light;
   background-color: var(--ui-bg);
   color: var(--ui-text);
-}
-
-.dashboard-layout.dark {
-  color-scheme: dark;
 }
 
 .dashboard-layout > :deep(.dashboard-sidebar) {
