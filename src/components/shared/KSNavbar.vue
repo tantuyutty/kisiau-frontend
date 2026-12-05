@@ -19,7 +19,9 @@ const auth = useAuthStore()
           :trailing="false"
           :ui="{
             ...SelectUi,
+            base: `ks-btn size-[44px]! rounded-lg ring-0`,
             leading: 'static ps-0',
+            leadingIcon: 'text-default',
             value: 'sr-only',
             content: `${SelectUi.content} w-max min-w-36`,
           }"
