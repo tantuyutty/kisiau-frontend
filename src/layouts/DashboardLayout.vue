@@ -4,16 +4,15 @@ import { useRouter } from 'vue-router'
 import { useToast } from '@nuxt/ui/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 import { buttonUi } from '@/styles/button'
-import { ArrowLeftRight, House, Menu, PanelLeftClose, PanelLeftOpen, Wallet, X } from '@lucide/vue'
+import { ArrowLeftRight, House, Menu, Wallet, X } from '@lucide/vue'
+import type { NavigationMenuItem } from '@nuxt/ui'
 
-const overview = { name: 'Overview', label: '總覽', icon: House } as const
-const navItems = [
+const overview = { label: '總覽', icon: House, to: '/dashboard/overview' } as const
+const navItems: NavigationMenuItem[] = [
   overview,
-  { name: 'Accounts', label: '帳戶', icon: Wallet },
-  { name: 'Transactions', label: '交易', icon: ArrowLeftRight },
+  { label: '帳戶', icon: Wallet, to: '/dashboard/accounts' },
+  { label: '交易', icon: ArrowLeftRight, to: '/dashboard/transactions' },
 ] as const
-
-const settingsPopoverContent = { side: 'top', align: 'start', 'aria-label': '個人設置' } as const
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -101,7 +100,7 @@ const handleLogout = async () => {
         root: 'flex lg:flex min-h-0 min-w-0 border-0',
         header:
           'dashboard-mobile-header h-auto justify-between border-b border-default p-0 pb-4 sm:px-0',
-        body: 'flex-none overflow-visible p-0 sm:px-0',
+        body: 'flex-none overflow-visible p-0 sm:px-0 gap-2',
         footer: 'mt-auto block p-0 sm:px-0',
         handle: 'dashboard-resize-handle before:hidden',
         content:
@@ -123,37 +122,19 @@ const handleLogout = async () => {
       </template>
 
       <template #default="{ collapsed }">
-        <div class="nav-primary">
-          <UButton
-            v-for="item in navItems"
-            :to="{ name: item.name }"
-            :key="item.name"
-            class="nav-btn"
-            :label="item.label"
-            :icon="item.icon"
-            :ui="{ ...buttonUi, label: collapsed ? 'sr-only' : undefined }"
-          >
-          </UButton>
-        </div>
+        <UNavigationMenu
+          :collapsed="collapsed"
+          :items="navItems"
+          orientation="vertical"
+          :ui="{ list: 'flex flex-col gap-2', link: 'ks-btn' }"
+        />
       </template>
 
-      <template #footer="{ collapsed, collapse }">
-        <UButton
-          class="sidebar-collapse"
-          type="button"
-          :aria-expanded="!collapsed"
-          :aria-label="collapsed ? '展開側欄' : '收合側欄'"
-          :title="collapsed ? '展開側欄' : '收合側欄'"
-          @click="collapse(!collapsed)"
-          :ui="buttonUi"
-        >
-          <PanelLeftOpen v-if="collapsed" :size="20" aria-hidden="true" />
-          <PanelLeftClose v-else :size="20" aria-hidden="true" />
-        </UButton>
+      <template #footer="{ collapsed }">
         <UPopover
-          :content="settingsPopoverContent"
+          :content="{ side: 'top', align: 'end' }"
           :portal="false"
-          :ui="{ content: 'z-10 rounded-2xl min-w-64 ring-2' }"
+          :ui="{ content: 'z-10 min-w-32 ks-shadow' }"
         >
           <UButton
             icon="i-lucide-menu"
@@ -251,15 +232,6 @@ const handleLogout = async () => {
 
 .sidebar-collapse {
   margin: 0 0 8px auto;
-}
-
-.nav-primary {
-  display: grid;
-  gap: 12px;
-}
-
-.nav-primary .router-link-active {
-  background-color: light-dark(lightgoldenrodyellow, #3d391d);
 }
 
 .nav-btn {
