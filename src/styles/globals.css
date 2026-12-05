@@ -118,7 +118,7 @@
 }
 
 .page-heading {
-  @apply my-2;
+  @apply mb-4;
 }
 
 .page-title {

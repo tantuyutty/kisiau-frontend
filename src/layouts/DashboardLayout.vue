@@ -137,7 +137,7 @@ const handleLogout = async () => {
         <UPopover
           :content="{ side: 'top', align: 'end' }"
           :portal="false"
-          :ui="{ content: `z-10 min-w-32 ${SelectUi.content}` }"
+          :ui="{ content: `${SelectUi.content} z-10 min-w-40 p-1 ` }"
         >
           <UButton
             icon="i-lucide-menu"
@@ -256,7 +256,7 @@ main {
   grid-area: 1 / 2;
   min-height: 0;
   overflow: auto;
-  padding: 24px 32px;
+  padding: 32px;
   scrollbar-width: thin;
   scrollbar-gutter: stable;
 }

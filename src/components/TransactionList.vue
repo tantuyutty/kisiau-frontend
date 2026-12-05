@@ -49,40 +49,40 @@ function selectTransaction(id: number, event: MouseEvent) {
 </script>
 
 <template>
-  <div class="mb-4 flex flex-wrap items-center gap-3">
-    <UFormField label="篩選帳戶" class="min-w-40 flex-1">
+  <div class="mb-4 flex flex-row items-center justify-between gap-3">
+    <nav aria-label="交易月份" class="inline-flex justify-between items-center gap-2">
+      <UButton
+        type="button"
+        color="neutral"
+        variant="ghost"
+        aria-label="上一個月"
+        @click="selectedMonth = selectedMonth.subtract({ months: 1 })"
+      >
+        <ChevronLeft :size="18" aria-hidden="true" />
+      </UButton>
+      <span class="min-w-28 text-center whitespace-nowrap tabular-nums" aria-live="polite">
+        {{ monthLabel }}
+      </span>
+      <UButton
+        type="button"
+        color="neutral"
+        variant="ghost"
+        aria-label="下一個月"
+        @click="selectedMonth = selectedMonth.add({ months: 1 })"
+      >
+        <ChevronRight :size="18" aria-hidden="true" />
+      </UButton>
+    </nav>
+    <UFormField class="">
       <USelect
-        id="transaction-filter"
         v-model="filterAccount"
         class="w-full"
         portal="#dashboard"
+        :content="{ align: 'end' }"
         :items="accountOptions"
       />
     </UFormField>
   </div>
-  <nav aria-label="交易月份" class="w-full mb-4 inline-flex justify-between items-center gap-2">
-    <UButton
-      type="button"
-      color="neutral"
-      variant="ghost"
-      aria-label="上一個月"
-      @click="selectedMonth = selectedMonth.subtract({ months: 1 })"
-    >
-      <ChevronLeft :size="18" aria-hidden="true" />
-    </UButton>
-    <span class="min-w-28 text-center whitespace-nowrap tabular-nums" aria-live="polite">
-      {{ monthLabel }}
-    </span>
-    <UButton
-      type="button"
-      color="neutral"
-      variant="ghost"
-      aria-label="下一個月"
-      @click="selectedMonth = selectedMonth.add({ months: 1 })"
-    >
-      <ChevronRight :size="18" aria-hidden="true" />
-    </UButton>
-  </nav>
   <p v-if="loading || (!hasLoaded && !error)" class="text-muted" role="status">載入交易中…</p>
   <div v-else-if="error" class="error-alert" role="alert">
     {{ error }}

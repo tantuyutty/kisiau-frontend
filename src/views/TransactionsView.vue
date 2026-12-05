@@ -147,49 +147,19 @@ function accountLabel(id: number) {
       尚未建立帳戶。<RouterLink :to="{ name: 'Accounts' }">前往建立帳戶</RouterLink>
     </p>
 
-    <div class="finance-columns">
-      <section class="finance-panel" aria-labelledby="new-transaction-title">
-        <h2 id="new-transaction-title">新增交易</h2>
-        <p
-          v-if="
-            accountsHasLoaded &&
-            !accountsLoading &&
-            !accountsError &&
-            accounts.length > 0 &&
-            activeAccounts.length === 0
-          "
-          class="text-muted"
-        >
-          沒有可用的帳戶，請先建立帳戶。
-          <RouterLink :to="{ name: 'Accounts' }">管理帳戶</RouterLink>
-        </p>
-        <TransactionForm
-          :key="createFormKey"
-          class="finance-form"
-          :accounts="activeAccounts"
-          :account-label="accountLabel"
-          :default-account-id="auth.user?.default_account_id"
-          :disabled="accountsUnavailable || submitting || isChanging"
-          :submitting="submitting"
-          @create="submit"
-        />
-      </section>
-
-      <section class="finance-panel" aria-labelledby="transactions-title">
-        <h2 id="transactions-title" ref="transactionsHeading" tabindex="-1">交易紀錄</h2>
-        <TransactionList
-          v-model:filter-account="filterAccount"
-          :transactions="transactions"
-          :account-options="filterOptions"
-          :account-label="accountLabel"
-          :loading="transactionsLoading"
-          :has-loaded="transactionsHasLoaded"
-          :error="transactionsError"
-          @reload="transactionsStore.load(filteredAccountId)"
-          @select="openDetails"
-        />
-      </section>
-    </div>
+    <section class="">
+      <TransactionList
+        v-model:filter-account="filterAccount"
+        :transactions="transactions"
+        :account-options="filterOptions"
+        :account-label="accountLabel"
+        :loading="transactionsLoading"
+        :has-loaded="transactionsHasLoaded"
+        :error="transactionsError"
+        @reload="transactionsStore.load(filteredAccountId)"
+        @select="openDetails"
+      />
+    </section>
     <TransactionDetailsDialog
       v-model="selected"
       :accounts="activeAccounts"
