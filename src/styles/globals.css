@@ -53,7 +53,7 @@
 }
 
 @utility ks-shadow {
-  @apply border-2 border-default shadow-[0px_2px_0px_0px_var(--ui-border)] dark:shadow-[0px_2px_0px_0px_var(--ui-border)];
+  @apply border-2 border-default shadow-[0px_2px_0px_0px_var(--ui-border)] dark:shadow-[0px_2px_0px_0px_var(--ui-border)] hover:shadow-[0px_2px_0px_0px_var(--ui-border)];
 }
 
 @layer components {
@@ -69,7 +69,7 @@
 /* Keep the radius overridable; place the branded skin after Nuxt UI's utilities. */
 @layer utilities {
   .ks-btn {
-    @apply px-3 py-2 whitespace-nowrap font-bold tracking-tighter leading-6 select-none transition-[background-color,outline-color,outline-width,box-shadow,translate] duration-120;
+    @apply px-3 py-2 whitespace-nowrap font-bold tracking-tighter leading-6 select-none transition-all duration-120;
 
     &:not(:where(.ks-btn-ghost, .ks-btn-danger)) {
       @apply bg-default text-default outline-0 ks-shadow;

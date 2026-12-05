@@ -115,8 +115,7 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
     :dismissible="!isChanging"
     :content="content"
     :ui="{
-      content: 'rounded-3xl',
-      overlay: 'bg-transparent backdrop-blur-[2px]',
+      overlay: 'bg-transparent backdrop-blur-[2px] scrollbar-gutter-stable',
       footer: 'flex-wrap justify-end gap-2',
     }"
     portal="#dashboard"
@@ -172,7 +171,13 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
         重新載入交易明細
       </UButton>
       <template v-else-if="mode === 'show'">
-        <UButton type="button" color="neutral" :ui="buttonUi" @click="changeMode('edit')">
+        <UButton
+          type="button"
+          color="neutral"
+          icon="i-lucide-edit"
+          :ui="buttonUi"
+          @click="changeMode('edit')"
+        >
           編輯交易
         </UButton>
         <UButton
@@ -191,7 +196,7 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
           type="button"
           color="neutral"
           variant="ghost"
-          :icon="mode === 'delete' ? 'i-lucide-arrow-left' : undefined"
+          :icon="mode === 'delete' || mode === 'edit' ? 'i-lucide-arrow-left' : undefined"
           :ui="mode === 'delete' || mode === 'edit' ? ghostButtonUi : undefined"
           :disabled="isChanging"
           @click="changeMode('show')"
@@ -215,6 +220,7 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
           v-else
           type="submit"
           color="neutral"
+          icon="i-lucide-save"
           :ui="buttonUi"
           :form="editForm?.formId"
           :disabled="editForm?.submitDisabled ?? true"
