@@ -42,18 +42,18 @@
   color-scheme: light;
   --ui-primary: #b79900;
   --ui-text: var(--ui-color-neutral-700);
-  --ui-border: #1a1a1a;
+  --ui-border: #555555;
 }
 
 :root.dark {
   color-scheme: dark;
   --ui-primary: #efd556;
   --ui-text: var(--ui-color-neutral-200);
-  --ui-border: #888888;
+  --ui-border: #777777;
 }
 
 @utility ks-shadow {
-  @apply border-2 border-default dark:border-default shadow-[0px_2px_0px_0px_var(--ui-border)] dark:shadow-[0px_2px_0px_0px_var(--ui-border)];
+  @apply border-2 border-default shadow-[0px_2px_0px_0px_var(--ui-border)] dark:shadow-[0px_2px_0px_0px_var(--ui-border)];
 }
 
 @layer components {
@@ -88,7 +88,7 @@
     }
 
     &.ks-btn-ghost {
-      @apply border-2 border-muted shadow-[0_2px_0_var(--ui-border-muted)];
+      @apply border-2 border-default shadow-[0_2px_0_var(--ui-border-muted)];
 
       &:active {
         @apply bg-accented;

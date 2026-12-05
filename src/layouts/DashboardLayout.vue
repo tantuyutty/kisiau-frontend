@@ -6,6 +6,9 @@ import { useAuthStore } from '@/stores/auth'
 import { buttonUi } from '@/styles/button'
 import { ArrowLeftRight, House, Menu, Wallet, X } from '@lucide/vue'
 import type { NavigationMenuItem } from '@nuxt/ui'
+import { SelectUi } from '@/styles/select'
+
+const popoverItemUi = { base: SelectUi.item }
 
 const overview = { label: '總覽', icon: House, to: '/dashboard/overview' } as const
 const navItems: NavigationMenuItem[] = [
@@ -134,7 +137,7 @@ const handleLogout = async () => {
         <UPopover
           :content="{ side: 'top', align: 'end' }"
           :portal="false"
-          :ui="{ content: 'z-10 min-w-32 ks-shadow' }"
+          :ui="{ content: `z-10 min-w-32 ${SelectUi.content}` }"
         >
           <UButton
             icon="i-lucide-menu"
@@ -146,7 +149,7 @@ const handleLogout = async () => {
           />
 
           <template #content="{ close }">
-            <div class="grid gap-1 border-default p-1">
+            <div class="flex flex-col">
               <UButton
                 :to="{ name: 'Settings' }"
                 icon="i-lucide-settings"
@@ -154,6 +157,7 @@ const handleLogout = async () => {
                 exact
                 color="neutral"
                 variant="ghost"
+                :ui="popoverItemUi"
                 @click="close"
               />
               <UButton
@@ -162,16 +166,19 @@ const handleLogout = async () => {
                 label="回首頁"
                 color="neutral"
                 variant="ghost"
+                :ui="popoverItemUi"
                 @click="close"
               />
             </div>
-            <div class="grid border-t border-default p-1">
+            <USeparator class="my-1 border-accented" />
+            <div class="flex flex-col">
               <UButton
                 icon="i-lucide-log-out"
                 :label="isLoggingOut ? '登出中...' : '登出'"
                 :loading="isLoggingOut"
                 color="error"
                 variant="ghost"
+                :ui="popoverItemUi"
                 @click="handleLogout"
               />
             </div>
