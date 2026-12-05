@@ -58,7 +58,7 @@
 
 @layer components {
   .ks-btn {
-    @apply rounded-md;
+    @apply rounded-lg;
   }
 
   .error-alert {

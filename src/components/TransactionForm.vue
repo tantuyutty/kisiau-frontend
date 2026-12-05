@@ -159,7 +159,7 @@ function submit() {
         indicator="hidden"
         :ui="{
           fieldset: 'flex-nowrap',
-          item: 'cursor-pointer min-w-0 flex-1 ks-btn rounded-2xl has-data-[state=checked]:shadow-primary/50',
+          item: 'cursor-pointer min-w-0 flex-1 ks-btn has-data-[state=checked]:shadow-primary/50',
         }"
         class="w-full"
       />

@@ -173,7 +173,6 @@ const handleLogout = async () => {
                 exact
                 color="neutral"
                 variant="ghost"
-                class="rounded-xl"
                 @click="close"
               />
               <UButton
@@ -182,7 +181,6 @@ const handleLogout = async () => {
                 label="回首頁"
                 color="neutral"
                 variant="ghost"
-                class="rounded-xl"
                 @click="close"
               />
             </div>
@@ -193,7 +191,6 @@ const handleLogout = async () => {
                 :loading="isLoggingOut"
                 color="error"
                 variant="ghost"
-                class="rounded-xl"
                 @click="handleLogout"
               />
             </div>
@@ -275,13 +272,12 @@ const handleLogout = async () => {
 }
 
 main {
-  @apply md:ks-shadow;
+  @apply md:ks-shadow rounded-lg;
 
   grid-area: 1 / 2;
   min-height: 0;
   overflow: auto;
   padding: 24px 32px;
-  border-radius: 16px;
   scrollbar-width: thin;
   scrollbar-gutter: stable;
 }

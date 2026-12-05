@@ -19,6 +19,7 @@ export default defineConfig({
         colors: {
           neutral: 'neutral',
         },
+        button: { compoundVariants: [{ class: { base: 'rounded-lg' } }] },
         input: fieldTheme,
         textarea: fieldTheme,
         select: { compoundVariants: [{ class: SelectUi }] },
