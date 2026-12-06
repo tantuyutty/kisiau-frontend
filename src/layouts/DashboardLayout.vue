@@ -1,8 +1,3 @@
-<script setup lang="ts">
-import CreateTransactionDialog from '@/components/CreateTransactionDialog.vue'
-import DashboardSidebar from '@/components/DashboardSidebar.vue'
-</script>
-
 <template>
   <UDashboardGroup id="dashboard" class="static dashboard-layout" unit="px" storage="local">
     <DashboardSidebar />
