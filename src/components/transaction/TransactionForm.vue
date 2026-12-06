@@ -230,7 +230,7 @@ function submit() {
         沒有其他同幣別的可用帳戶，請先建立帳戶。
       </p>
     </template>
-    <UFormField label="金額（正數）" name="amount">
+    <UFormField label="金額" name="amount" required>
       <UInput
         v-model="form.amount"
         class="w-full"
@@ -240,7 +240,11 @@ function submit() {
         placeholder="0.00"
       />
     </UFormField>
-    <UFormField :label="form.kind === 'transfer' ? '分類（選填）' : '分類'" name="category">
+    <UFormField
+      :label="form.kind === 'transfer' ? '分類（選填）' : '分類'"
+      name="category"
+      required
+    >
       <USelectMenu
         v-model="form.category"
         :items="categoryItems"
@@ -265,10 +269,10 @@ function submit() {
         </template>
       </USelectMenu>
     </UFormField>
-    <UFormField label="標題（選填）" name="title">
+    <UFormField label="標題" name="title">
       <UInput v-model="form.title" class="w-full" maxlength="255" />
     </UFormField>
-    <UFormField label="描述（選填）" name="description">
+    <UFormField label="備註" name="description">
       <UTextarea
         v-model="form.description"
         class="w-full"
