@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import {
+  type DateValue,
+  Time,
+  fromDate,
+  getLocalTimeZone,
+  toCalendarDate,
+  toCalendarDateTime,
+} from '@internationalized/date'
+import type { InputTimeProps } from '@nuxt/ui'
+import { computed, ref, shallowReactive, watch } from 'vue'
 import type { Account, CreateTransaction, Transaction, UpdateTransaction } from '@/api/finance'
 import { buttonUi } from '@/styles/button'
 import { SelectUi } from '@/styles/select'
-import { toLocalDateTimeInputValue } from '@/utils/date-time'
 import { categoryStickerByLabel, categoryStickers } from '@/utils/transaction-categories'
 
 const props = defineProps<{
@@ -18,7 +26,14 @@ const emit = defineEmits<{
 }>()
 
 const original = props.transaction
-const originalTime = original ? toLocalDateTimeInputValue(new Date(original.occurred_at)) : ''
+const timeZone = getLocalTimeZone()
+const initialOccurredAt = fromDate(original ? new Date(original.occurred_at) : new Date(), timeZone)
+const initialDate = toCalendarDate(initialOccurredAt)
+const initialTime = new Time(
+  initialOccurredAt.hour,
+  initialOccurredAt.minute,
+  initialOccurredAt.second,
+)
 const idPrefix = original ? 'edit-transaction' : 'transaction'
 const formId = `${idPrefix}-form`
 const transactionKinds = [
@@ -40,7 +55,7 @@ const categorySelectUi = {
   item: `${SelectUi.item} min-w-0 min-h-14 flex-col items-center justify-center gap-1 text-center text-xs data-[state=checked]:bg-primary/15`,
 }
 const formError = ref('')
-const form = reactive({
+const form = shallowReactive({
   kind: original?.type ?? 'expense',
   accountId: original ? String(original.account_id) : '',
   destinationId: original?.destination_account_id ? String(original.destination_account_id) : '',
@@ -48,8 +63,10 @@ const form = reactive({
   category: originalCategory,
   title: original?.title ?? '',
   description: original?.description ?? '',
-  occurredAt: originalTime || toLocalDateTimeInputValue(new Date()),
+  occurredDate: initialDate as DateValue,
+  occurredTime: initialTime as InputTimeProps['modelValue'],
 })
+const occurredDateLabel = computed(() => form.occurredDate.toString().replaceAll('-', ' / '))
 const selectedAccountId = computed({
   get: () => {
     if (form.accountId) return form.accountId
@@ -112,8 +129,8 @@ function submit() {
     formError.value = '請選擇分類。'
     return
   }
-  const date = new Date(form.occurredAt)
-  if (Number.isNaN(date.getTime())) {
+  const { occurredDate, occurredTime } = form
+  if (!occurredTime) {
     formError.value = '請選擇有效的交易時間。'
     return
   }
@@ -123,7 +140,10 @@ function submit() {
   const signedAmount = form.kind === 'income' ? amount : `-${amount}`
   const title = form.title.trim() || null
   const description = form.description.trim() || null
-  const occurredAt = date.toISOString().replace(/\.000Z$/, 'Z')
+  const occurredAt = toCalendarDateTime(occurredDate, occurredTime)
+    .toDate(timeZone)
+    .toISOString()
+    .replace(/\.000Z$/, 'Z')
   if (original) {
     const changes: UpdateTransaction = {}
     if (accountId !== original.account_id) changes.account_id = accountId
@@ -133,7 +153,7 @@ function submit() {
     if (form.category !== originalCategory) changes.category = category
     if (form.title !== (original.title ?? '')) changes.title = title
     if (form.description !== (original.description ?? '')) changes.description = description
-    if (form.occurredAt !== originalTime && `${form.occurredAt}:00` !== originalTime) {
+    if (initialDate.compare(occurredDate) !== 0 || initialTime.compare(occurredTime) !== 0) {
       changes.occurred_at = occurredAt
     }
     emit('update', changes)
@@ -256,8 +276,52 @@ function submit() {
         maxlength="255"
       />
     </UFormField>
-    <UFormField label="交易時間" name="occurredAt">
-      <UInput v-model="form.occurredAt" class="w-full" type="datetime-local" step="1" required />
-    </UFormField>
+    <div class="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
+      <UFormField label="交易日期" name="occurredDate" required>
+        <UPopover
+          :content="{ align: 'start' }"
+          :portal="false"
+          :ui="{ content: `${SelectUi.content} z-10 p-2` }"
+        >
+          <UButton
+            type="button"
+            color="neutral"
+            variant="outline"
+            size="lg"
+            class="w-full justify-between"
+            trailing-icon="i-lucide-calendar"
+            :ui="{ base: SelectUi.base }"
+            :label="occurredDateLabel"
+            :aria-label="`交易日期：${occurredDateLabel}`"
+            :disabled="disabled"
+          />
+          <template #content="{ close }">
+            <UCalendar
+              :model-value="form.occurredDate"
+              :range="false"
+              :multiple="false"
+              locale="zh-TW"
+              initial-focus
+              @update:model-value="
+                (date) => {
+                  form.occurredDate = date ?? form.occurredDate
+                  close()
+                }
+              "
+            />
+          </template>
+        </UPopover>
+      </UFormField>
+      <UFormField label="交易時間" name="occurredTime" required>
+        <UInputTime
+          v-model="form.occurredTime"
+          class="w-full"
+          :hour-cycle="24"
+          granularity="second"
+          :ui="{ segment: 'not-data-[segment=literal]:flex-1 text-center tabular-nums' }"
+          required
+        />
+      </UFormField>
+    </div>
   </UForm>
 </template>

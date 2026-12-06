@@ -30,6 +30,7 @@ export default defineConfig({
           ],
         },
         input: fieldTheme,
+        inputTime: fieldTheme,
         textarea: fieldTheme,
         select: { compoundVariants: [{ class: SelectUi }] },
       },
