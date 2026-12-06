@@ -2,7 +2,9 @@
 import { computed, reactive, ref, watch } from 'vue'
 import type { Account, CreateTransaction, Transaction, UpdateTransaction } from '@/api/finance'
 import { buttonUi } from '@/styles/button'
+import { SelectUi } from '@/styles/select'
 import { toLocalDateTimeInputValue } from '@/utils/date-time'
+import { categoryStickerByLabel, categoryStickers } from '@/utils/transaction-categories'
 
 const props = defineProps<{
   accounts: Account[]
@@ -24,15 +26,26 @@ const transactionKinds = [
   { label: '支出', value: 'expense' },
   { label: '轉帳', value: 'transfer' },
 ] satisfies { label: string; value: Transaction['type'] }[]
+const originalCategory = original?.category ?? null
+const categoryItems =
+  originalCategory && !categoryStickerByLabel.has(originalCategory)
+    ? [...categoryStickers, { label: originalCategory, sticker: undefined }]
+    : categoryStickers
 // Keep menus above later fields without portalling them outside the dialog.
 const accountSelectUi = { content: 'z-10' }
+const categorySelectUi = {
+  ...SelectUi,
+  content: `${SelectUi.content} z-10 max-h-[min(18rem,var(--reka-combobox-content-available-height,18rem))]`,
+  group: 'grid grid-cols-4 gap-2',
+  item: `${SelectUi.item} min-w-0 min-h-14 flex-col items-center justify-center gap-1 text-center text-xs data-[state=checked]:bg-primary/15`,
+}
 const formError = ref('')
 const form = reactive({
   kind: original?.type ?? 'expense',
   accountId: original ? String(original.account_id) : '',
   destinationId: original?.destination_account_id ? String(original.destination_account_id) : '',
   amount: original?.amount.replace(/^-/, '') ?? '',
-  category: original?.category ?? '',
+  category: originalCategory,
   title: original?.title ?? '',
   description: original?.description ?? '',
   occurredAt: originalTime || toLocalDateTimeInputValue(new Date()),
@@ -94,9 +107,9 @@ function submit() {
     formError.value = '請選擇有效的帳戶。'
     return
   }
-  const category = form.category.trim() || null
+  const category = form.category?.trim() || null
   if (!isTransfer && !category) {
-    formError.value = '請輸入分類。'
+    formError.value = '請選擇分類。'
     return
   }
   const date = new Date(form.occurredAt)
@@ -117,7 +130,7 @@ function submit() {
     if (destinationId !== original.destination_account_id)
       changes.destination_account_id = destinationId
     if (signedAmount !== original.amount) changes.amount = signedAmount
-    if (form.category !== (original.category ?? '')) changes.category = category
+    if (form.category !== originalCategory) changes.category = category
     if (form.title !== (original.title ?? '')) changes.title = title
     if (form.description !== (original.description ?? '')) changes.description = description
     if (form.occurredAt !== originalTime && `${form.occurredAt}:00` !== originalTime) {
@@ -208,12 +221,29 @@ function submit() {
       />
     </UFormField>
     <UFormField :label="form.kind === 'transfer' ? '分類（選填）' : '分類'" name="category">
-      <UInput
+      <USelectMenu
         v-model="form.category"
+        :items="categoryItems"
+        value-key="label"
         class="w-full"
-        maxlength="255"
+        :portal="false"
+        :ui="categorySelectUi"
+        :search-input="{ placeholder: '搜尋分類', ui: { base: 'ring-0 transition-colors' } }"
+        :clear="form.kind === 'transfer'"
         :required="form.kind !== 'transfer'"
-      />
+      >
+        <template #default="{ item }">
+          <span v-if="item" class="flex min-w-0 items-center gap-2">
+            <component :is="item.sticker" v-if="item.sticker" :size="24" class="shrink-0" />
+            <span class="truncate">{{ item.label }}</span>
+          </span>
+          <span v-else class="text-dimmed">選擇分類</span>
+        </template>
+        <template #item="{ item }">
+          <component :is="item.sticker" v-if="item.sticker" :size="32" />
+          <span class="w-full truncate">{{ item.label }}</span>
+        </template>
+      </USelectMenu>
     </UFormField>
     <UFormField label="標題（選填）" name="title">
       <UInput v-model="form.title" class="w-full" maxlength="255" />

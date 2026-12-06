@@ -206,6 +206,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      trazo-stickers:
+        specifier: ^0.7.2
+        version: 0.7.2(vue@3.5.45(typescript@6.0.3))
       vue:
         specifier: ^3.5.42
         version: 3.5.45(typescript@6.0.3)
@@ -2818,6 +2821,20 @@ packages:
   totalist@3.0.1:
     resolution: {integrity: sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ==}
     engines: {node: '>=6'}
+
+  trazo-stickers@0.7.2:
+    resolution: {integrity: sha512-7w6odhtxRqNMBulWJbKfZRsQySykicAXfbT9efSUWWl5FEjp0nueDXvgExX6p4xfQ/3hHpEENQJSRJAebg6aBw==}
+    peerDependencies:
+      react: '>=18.0.0'
+      svelte: ^5.0.0
+      vue: ^3.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
 
   ts-api-utils@2.5.0:
     resolution: {integrity: sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==}
@@ -5822,6 +5839,10 @@ snapshots:
       is-number: 7.0.0
 
   totalist@3.0.1: {}
+
+  trazo-stickers@0.7.2(vue@3.5.45(typescript@6.0.3)):
+    optionalDependencies:
+      vue: 3.5.45(typescript@6.0.3)
 
   ts-api-utils@2.5.0(typescript@6.0.3):
     dependencies:

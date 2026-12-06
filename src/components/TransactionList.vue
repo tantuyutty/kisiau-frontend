@@ -6,6 +6,7 @@ import type { Transaction } from '@/api/finance'
 import { buttonUi } from '@/styles/button'
 import { useAccountsStore } from '@/stores/accounts'
 import { formatAmount } from '@/utils/finance-format'
+import { categoryStickerByLabel } from '@/utils/transaction-categories'
 
 const accountsStore = useAccountsStore()
 const decimalPlacesByAccountId = computed(
@@ -100,12 +101,20 @@ function selectTransaction(id: number, event: MouseEvent) {
         type="button"
         class="flex w-full items-center gap-2 text-left"
         :aria-label="`查看交易：${transaction.title || transaction.category}`"
+        :aria-description="
+          transaction.title && transaction.category ? `分類：${transaction.category}` : undefined
+        "
         aria-haspopup="dialog"
         :ui="buttonUi"
         @click="selectTransaction(transaction.id, $event)"
       >
-        <span class="rounded-full bg-muted p-2" aria-hidden="true">
-          <UIcon name="i-lucide-dollar-sign" />
+        <span class="inline-flex shrink-0 rounded-full bg-muted p-2" aria-hidden="true">
+          <component
+            :is="categoryStickerByLabel.get(transaction.category)"
+            v-if="transaction.category && categoryStickerByLabel.has(transaction.category)"
+            :size="20"
+          />
+          <UIcon v-else name="i-lucide-dollar-sign" class="size-5" />
         </span>
         <span class="flex min-w-0 flex-1 flex-wrap justify-between gap-x-3">
           <span class="min-w-0 wrap-anywhere">{{ transaction.title || transaction.category }}</span>
