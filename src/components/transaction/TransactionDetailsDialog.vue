@@ -9,6 +9,7 @@ import { useTransactionsStore } from '@/stores/transactions'
 import { buttonUi, dangerButtonUi, ghostButtonUi } from '@/styles/button'
 import { formatLocalDateTime } from '@/utils/date-time'
 import { formatAmount } from '@/utils/finance-format'
+import { categoryStickerByLabel } from '@/utils/transaction-categories'
 
 const props = defineProps<{
   accounts: Account[]
@@ -28,6 +29,10 @@ const errorText = ref('')
 const transactionKinds = { income: '收入', expense: '支出', transfer: '轉帳' }
 const dialogTitles = { show: '交易明細', edit: '編輯交易', delete: '刪除交易' }
 const transactionTitle = computed(() => detail.value?.title || '無標題')
+const categorySticker = computed(() => {
+  const category = detail.value?.category
+  return category ? categoryStickerByLabel.get(category) : undefined
+})
 const displayedAmount = computed(() => {
   const transaction = detail.value
   if (!transaction) return ''
@@ -156,7 +161,10 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
           <dt class="text-muted">金額</dt>
           <dd class="tabular-nums">{{ displayedAmount }}</dd>
           <dt class="text-muted">分類</dt>
-          <dd>{{ detail.category || '—' }}</dd>
+          <dd class="flex items-center gap-2">
+            <component :is="categorySticker" v-if="categorySticker" :size="20" class="shrink-0" />
+            <span>{{ detail.category || '—' }}</span>
+          </dd>
           <dt class="text-muted">描述</dt>
           <dd class="whitespace-pre-wrap">{{ detail.description || '—' }}</dd>
           <dt class="text-muted">交易時間</dt>
