@@ -11,5 +11,5 @@ export const SelectUi = {
   item:
     'rounded-sm p-2 font-bold before:hidden not-disabled:not-data-disabled:cursor-pointer' +
     ' [&:not(:disabled,[data-disabled]):is(:hover,:focus-visible,[data-highlighted])]:bg-[light-dark(#e7e7e7,var(--ui-bg-accented))]',
-  viewport: 'scrollbar-thin p-1'
+  viewport: 'scrollbar-thin p-1',
 } satisfies NonNullable<SelectProps['ui']>
