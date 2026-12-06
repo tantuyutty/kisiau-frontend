@@ -2,10 +2,7 @@
 import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { useToast } from '@nuxt/ui/composables/useToast'
-import type { CreateTransaction } from '@/api/finance'
 import TransactionDetailsDialog from '@/components/TransactionDetailsDialog.vue'
-import TransactionForm from '@/components/TransactionForm.vue'
 import TransactionList from '@/components/TransactionList.vue'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
@@ -27,11 +24,7 @@ const {
   hasLoaded: transactionsHasLoaded,
   isLoading: transactionsLoading,
   loadError: transactionsError,
-  isCreating: submitting,
-  isChanging,
 } = storeToRefs(transactionsStore)
-const createFormKey = ref(0)
-const toast = useToast()
 const selected = shallowRef<{ id: number }>()
 const transactionsHeading = useTemplateRef<HTMLElement>('transactionsHeading')
 let detailsTrigger: HTMLButtonElement | undefined
@@ -85,29 +78,10 @@ watch(
   },
 )
 
-function errorText(error: unknown) {
-  return error instanceof Error ? error.message : '請稍後再試。'
-}
-
 onMounted(() => {
   void accountsStore.load()
   void transactionsStore.load(filteredAccountId.value)
 })
-
-async function submit(details: CreateTransaction) {
-  try {
-    const transaction = await transactionsStore.create(details)
-    if (!transaction) return
-    createFormKey.value++
-    toast.add({ title: '交易已新增。', color: 'success' })
-  } catch (error) {
-    toast.add({
-      title: '無法新增交易',
-      description: errorText(error),
-      color: 'error',
-    })
-  }
-}
 
 function openDetails(id: number, trigger: HTMLButtonElement) {
   detailsTrigger = trigger

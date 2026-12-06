@@ -132,7 +132,6 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
           v-if="detail && mode === 'edit'"
           ref="editForm"
           :accounts="props.accounts"
-          :account-label="props.accountLabel"
           :transaction="detail"
           :disabled="props.accountsUnavailable || isCreating || isChanging"
           @update="saveDetails"

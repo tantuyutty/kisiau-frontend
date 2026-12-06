@@ -6,11 +6,9 @@ import { toLocalDateTimeInputValue } from '@/utils/date-time'
 
 const props = defineProps<{
   accounts: Account[]
-  accountLabel: (id: number) => string
   defaultAccountId?: number | null
   transaction?: Transaction
   disabled: boolean
-  submitting?: boolean
 }>()
 const emit = defineEmits<{
   create: [details: CreateTransaction]
@@ -21,12 +19,13 @@ const original = props.transaction
 const originalTime = original ? toLocalDateTimeInputValue(new Date(original.occurred_at)) : ''
 const idPrefix = original ? 'edit-transaction' : 'transaction'
 const formId = `${idPrefix}-form`
-const portal = original ? false : '#dashboard'
 const transactionKinds = [
   { label: '收入', value: 'income' },
   { label: '支出', value: 'expense' },
   { label: '轉帳', value: 'transfer' },
 ] satisfies { label: string; value: Transaction['type'] }[]
+// Keep menus above later fields without portalling them outside the dialog.
+const accountSelectUi = { content: 'z-10' }
 const formError = ref('')
 const form = reactive({
   kind: original?.type ?? 'expense',
@@ -57,12 +56,12 @@ const destinations = computed(() =>
       source.value && account.id !== source.value.id && account.currency === source.value.currency,
   ),
 )
-const sourceOptions = computed(() =>
-  props.accounts.map(({ id }) => ({ label: props.accountLabel(id), value: String(id) })),
-)
-const destinationOptions = computed(() =>
-  destinations.value.map(({ id }) => ({ label: props.accountLabel(id), value: String(id) })),
-)
+function accountOption({ id, name, currency }: Account) {
+  return { label: `${name} (${currency})`, value: String(id) }
+}
+
+const sourceOptions = computed(() => props.accounts.map(accountOption))
+const destinationOptions = computed(() => destinations.value.map(accountOption))
 const submitDisabled = computed(
   () =>
     props.disabled ||
@@ -172,7 +171,8 @@ function submit() {
         :id="`${idPrefix}-source`"
         v-model="selectedAccountId"
         class="w-full"
-        :portal="portal"
+        :portal="false"
+        :ui="accountSelectUi"
         :items="sourceOptions"
         placeholder="選擇帳戶"
         required
@@ -184,7 +184,8 @@ function submit() {
           :id="`${idPrefix}-destination`"
           v-model="form.destinationId"
           class="w-full"
-          :portal="portal"
+          :portal="false"
+          :ui="accountSelectUi"
           :items="destinationOptions"
           :disabled="!source || destinations.length === 0"
           placeholder="選擇轉入帳戶"
@@ -228,10 +229,5 @@ function submit() {
     <UFormField label="交易時間" name="occurredAt">
       <UInput v-model="form.occurredAt" class="w-full" type="datetime-local" step="1" required />
     </UFormField>
-    <div v-if="!original" class="mb-4 flex flex-wrap items-center gap-3">
-      <UButton type="submit" color="neutral" :ui="buttonUi" :disabled="submitDisabled">
-        {{ submitting ? '新增中…' : '新增交易' }}
-      </UButton>
-    </div>
   </UForm>
 </template>

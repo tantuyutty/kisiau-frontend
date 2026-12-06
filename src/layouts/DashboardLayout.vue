@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CreateTransactionDialog from '@/components/CreateTransactionDialog.vue'
 import DashboardSidebar from '@/components/DashboardSidebar.vue'
 </script>
 
@@ -8,6 +9,9 @@ import DashboardSidebar from '@/components/DashboardSidebar.vue'
     <main>
       <RouterView />
     </main>
+    <div class="transaction-action">
+      <CreateTransactionDialog />
+    </div>
   </UDashboardGroup>
 </template>
 
@@ -15,6 +19,8 @@ import DashboardSidebar from '@/components/DashboardSidebar.vue'
 @reference '../styles/globals.css';
 
 .dashboard-layout {
+  --transaction-action-inset: max(16px, env(safe-area-inset-bottom));
+
   display: grid;
   padding: 8px;
   grid-template-columns: auto minmax(0, 1fr);
@@ -61,20 +67,29 @@ main {
   min-height: 0;
   overflow: auto;
   padding: 32px;
+  padding-block-end: calc(var(--transaction-action-inset) + 60px);
   scrollbar-width: thin;
   scrollbar-gutter: stable;
+}
+
+.transaction-action {
+  grid-area: 1 / 2;
+  place-self: end;
+  margin-inline-end: max(16px, env(safe-area-inset-right));
+  margin-block-end: var(--transaction-action-inset);
+  z-index: 0;
 }
 
 @media (max-width: 768px) {
   .dashboard-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
-    gap: 16px;
   }
 
   .dashboard-layout > :deep(.dashboard-mobile-nav) {
     display: block;
     grid-area: 1 / 1;
+    margin-block-end: 16px;
   }
 
   .dashboard-layout > :deep(.dashboard-resize-handle),
@@ -84,7 +99,11 @@ main {
 
   main {
     grid-area: 2 / 1;
-    padding: 0;
+    padding: 0 0 calc(var(--transaction-action-inset) + 60px);
+  }
+
+  .transaction-action {
+    grid-area: 2 / 1;
   }
 }
 </style>
