@@ -65,6 +65,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  function clearDeletedDefaultAccount(accountId: number): void {
+    if (user.value?.default_account_id !== accountId) return
+    user.value.default_account_id = null
+    defaultAccountRevision++
+  }
+
   async function signIn(credentials: LoginCredentials) {
     await login(credentials)
     await refreshUser()
@@ -82,6 +88,7 @@ export const useAuthStore = defineStore('auth', () => {
     isUpdatingDefaultAccount,
     refreshUser,
     setDefaultAccount,
+    clearDeletedDefaultAccount,
     signIn,
     signOut,
   }

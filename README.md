@@ -97,6 +97,8 @@ On the Accounts page, **預設帳戶** saves immediately when changed. Select **
 
 The Accounts page uses `USelect` for both settings and shows save results and load failures through Toast notifications.
 
+Select an account card to open its details page at `/dashboard/accounts/:id`. The page shows its currency, opening balance, current balance, display precision, and status. Deletion requires confirmation and is blocked if the account still has transactions or transfers. Deleting the default account clears the default selection.
+
 Account and transaction forms use Nuxt UI's `UForm`, `UFormField`, and form controls. `UInput`, `UTextarea`, and `USelect` share site-wide styles; text inputs and textareas default to size `lg`. Dashboard menus are portalled into `#dashboard` so they inherit its color scheme.
 
 Use `buttonUi` from `src/styles/button.ts` for branded Nuxt UI buttons, `ghostButtonUi` with `color="neutral"` and `variant="ghost"` for quiet secondary actions, or `dangerButtonUi` with `color="error"` for destructive actions. Use the soft variant to open the delete confirmation and the solid variant to confirm. Native buttons and button-styled links use `.ks-btn`; keep layout on the caller.
@@ -107,7 +109,9 @@ Use `.error-alert` for inline errors and `text-muted` for secondary text. Keep a
 | ------ | ------------------------------------ | ----------------------------------------------------------------------------------------- |
 | GET    | `/api/v1/accounts`                   | Show owned accounts, currencies, opening/current balances and archived status             |
 | POST   | `/api/v1/accounts`                   | Create a named account with an uppercase three-letter currency and signed opening balance |
+| GET    | `/api/v1/accounts/{account}`         | Open the selected account's details from its card                                         |
 | PATCH  | `/api/v1/accounts/{account}`         | Save `display_decimal_places` (`0`–`2`) on an owned account                               |
+| DELETE | `/api/v1/accounts/{account}`         | Permanently remove an account with no linked transactions after confirmation               |
 | PATCH  | `/api/v1/user/default-account`       | Save an active account’s ID as `default_account_id`, or clear it with `null`              |
 | GET    | `/api/v1/transactions?account_id=…`  | Show all transactions or filter by account, including incoming transfers                  |
 | POST   | `/api/v1/transactions`               | Record income, expenses and transfers                                                     |
@@ -119,7 +123,7 @@ Use `.error-alert` for inline errors and `text-muted` for secondary text. Keep a
 
 The transaction list opens to the current month. Use the arrows above the list to move one month at a time. The month filter uses the browser's timezone and applies to the loaded results for the selected account.
 
-Select a transaction in the list to open its details, edit it, or delete it after confirmation. Failed edits preserve the draft and show an inline error. Successful writes show a success Toast even if the following list refresh fails; refresh errors appear separately. Account links open the transaction page with an `account_id` filter.
+Select a transaction in the list to open its details, edit it, or delete it after confirmation. Failed edits preserve the draft and show an inline error. Successful writes show a success Toast even if the following list refresh fails; refresh errors appear separately. The account details page links to the transaction page with an `account_id` filter.
 
 `TransactionsView.vue` coordinates account filters and transaction creation. `TransactionList.vue` handles month navigation and transaction rows. `TransactionDetailsDialog.vue` puts transaction actions in the modal footer; its save button submits the same `TransactionForm.vue` used for creation.
 

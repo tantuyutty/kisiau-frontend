@@ -21,6 +21,7 @@ const {
   isLoading,
   isCreating: isSubmitting,
   isUpdatingDisplay,
+  isDeleting,
   loadError,
 } = storeToRefs(accountsStore)
 const createDisabled = computed(
@@ -149,7 +150,9 @@ onMounted(() => {
         portal="#dashboard"
         :items="defaultAccountOptions"
         :model-value="defaultAccountId"
-        :disabled="!hasLoaded || isLoading || !!loadError || auth.isUpdatingDefaultAccount"
+        :disabled="
+          !hasLoaded || isLoading || !!loadError || auth.isUpdatingDefaultAccount || isDeleting
+        "
         :loading="auth.isUpdatingDefaultAccount"
         @update:model-value="changeDefaultAccount"
       />
@@ -157,9 +160,7 @@ onMounted(() => {
 
     <div class="finance-columns">
       <section class="finance-panel" aria-labelledby="create-account-title">
-        <h2 id="create-account-title">新增帳戶</h2>
-        <p class="text-muted">設定帳戶的幣別、期初餘額和顯示小數位數。</p>
-        <UForm
+        <!-- <UForm
           class="finance-form"
           :state="form"
           :disabled="createDisabled"
@@ -202,34 +203,22 @@ onMounted(() => {
               {{ isSubmitting ? '建立中…' : '建立帳戶' }}
             </UButton>
           </div>
-        </UForm>
+        </UForm> -->
       </section>
 
       <section class="finance-panel" aria-labelledby="account-list-title">
         <h2 id="account-list-title">帳戶列表</h2>
-        <div class="filter-row">
-          <p class="text-muted">包含已封存的帳戶。</p>
-          <button
-            class="ks-btn"
-            type="button"
-            :disabled="isLoading || isSubmitting || isUpdatingDisplay"
-            @click="accountsStore.load()"
-          >
-            {{ isLoading ? '載入中…' : loadError ? '重試載入' : '重新整理' }}
-          </button>
-        </div>
         <p v-if="isUpdatingDisplay" class="text-muted" role="status">儲存顯示小數位數中…</p>
         <p v-if="isLoading && !hasLoaded" class="text-muted" role="status">載入帳戶中…</p>
         <p v-else-if="hasLoaded && accounts.length === 0 && !loadError" class="empty-state">
           尚無帳戶，請先建立帳戶再記錄交易。
         </p>
         <div v-if="accounts.length" class="table-scroll">
-          <table class="finance-table">
+          <!-- <table class="finance-table">
             <thead>
               <tr>
                 <th scope="col">帳戶名稱</th>
                 <th scope="col">幣別</th>
-                <th scope="col" class="amount">期初餘額</th>
                 <th scope="col" class="amount">目前餘額</th>
                 <th scope="col">顯示小數位數</th>
                 <th scope="col">狀態</th>
@@ -240,9 +229,6 @@ onMounted(() => {
               <tr v-for="account in accounts" :key="account.id">
                 <td>{{ account.name }}</td>
                 <td>{{ account.currency }}</td>
-                <td class="amount">
-                  {{ formatAmount(account.opening_balance, account.display_decimal_places) }}
-                </td>
                 <td class="amount">
                   {{ formatAmount(account.balance, account.display_decimal_places) }}
                 </td>
@@ -257,7 +243,13 @@ onMounted(() => {
                     @update:model-value="changeDisplayDecimalPlaces(account, $event)"
                   />
                 </td>
-                <td>{{ account.archived_at ? '已封存' : '使用中' }}</td>
+                <td>
+                  <UBadge
+                    variant="outline"
+                    :icon="account.archived_at ? 'i-lucide-archive' : 'i-lucide-check-circle'"
+                    :label="account.archived_at ? '已封存' : '使用中'"
+                  />
+                </td>
                 <td>
                   <RouterLink
                     :to="{ name: 'Transactions', query: { account_id: String(account.id) } }"
@@ -266,7 +258,30 @@ onMounted(() => {
                 </td>
               </tr>
             </tbody>
-          </table>
+          </table> -->
+
+          <div class="grid grid-cols-3 gap-1">
+            <UCard
+              v-for="account in accounts"
+              :key="account.id"
+              :ui="{ root: 'min-w-48 ks-shadow rounded-2xl', body: 'p-0 sm:p-0' }"
+              variant="soft"
+            >
+              <RouterLink
+                :to="{ name: 'AccountDetails', params: { id: account.id } }"
+                class="flex w-full flex-col gap-1 rounded-2xl px-5 py-4 no-underline! focus-visible:outline-2 focus-visible:-outline-offset-2"
+              >
+                <span class="font-semibold">{{ account.name }}</span>
+                <span class="text-sm text-muted">{{ account.currency }}</span>
+                <span class="text-sm text-muted">
+                  餘額：{{ formatAmount(account.balance, account.display_decimal_places) }}
+                </span>
+                <span class="text-sm text-muted">
+                  狀態：{{ account.archived_at ? '已封存' : '使用中' }}
+                </span>
+              </RouterLink>
+            </UCard>
+          </div>
         </div>
       </section>
     </div>

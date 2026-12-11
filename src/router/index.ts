@@ -60,6 +60,12 @@ const routes = [
         component: () => import('@/views/AccountsView.vue'),
       },
       {
+        path: 'accounts/:id',
+        name: 'AccountDetails',
+        meta: { breadcrumb: '帳戶明細' },
+        component: () => import('@/views/AccountDetailsView.vue'),
+      },
+      {
         path: 'transactions',
         name: 'Transactions',
         meta: { breadcrumb: '交易' },

@@ -2,6 +2,8 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import {
   createAccount,
+  deleteAccount,
+  getAccount,
   listAccounts,
   updateAccountDisplay,
   type Account,
@@ -16,6 +18,7 @@ export const useAccountsStore = defineStore('accounts', () => {
   const loadError = ref('')
   const isCreating = ref(false)
   const isUpdatingDisplay = ref(false)
+  const isDeleting = ref(false)
   const activeAccounts = computed(() =>
     accounts.value.filter((account) => account.archived_at === null),
   )
@@ -56,6 +59,17 @@ export const useAccountsStore = defineStore('accounts', () => {
     }
   }
 
+  async function show(id: number): Promise<Account | null> {
+    const started = generation
+    try {
+      const account = await getAccount(id)
+      return started === generation ? account : null
+    } catch (error) {
+      if (started !== generation) return null
+      throw error
+    }
+  }
+
   async function setDisplayDecimalPlaces(
     accountId: number,
     digits: DisplayDecimalPlaces,
@@ -78,6 +92,24 @@ export const useAccountsStore = defineStore('accounts', () => {
     }
   }
 
+  async function remove(id: number): Promise<boolean> {
+    if (isDeleting.value) return false
+    const started = generation
+    isDeleting.value = true
+    try {
+      await deleteAccount(id)
+      if (started !== generation) return false
+      accounts.value = accounts.value.filter((account) => account.id !== id)
+      await load()
+      return started === generation
+    } catch (error) {
+      if (started !== generation) return false
+      throw error
+    } finally {
+      if (started === generation) isDeleting.value = false
+    }
+  }
+
   function reset(): void {
     generation++
     loadSequence++
@@ -87,6 +119,7 @@ export const useAccountsStore = defineStore('accounts', () => {
     loadError.value = ''
     isCreating.value = false
     isUpdatingDisplay.value = false
+    isDeleting.value = false
   }
 
   return {
@@ -96,9 +129,12 @@ export const useAccountsStore = defineStore('accounts', () => {
     loadError,
     isCreating,
     isUpdatingDisplay,
+    isDeleting,
     activeAccounts,
     load,
     create,
+    show,
+    remove,
     setDisplayDecimalPlaces,
     reset,
   }

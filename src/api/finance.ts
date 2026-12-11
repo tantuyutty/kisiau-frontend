@@ -50,6 +50,13 @@ export async function listAccounts(): Promise<Account[]> {
   return response.json()
 }
 
+export async function getAccount(id: number): Promise<Account> {
+  const response = await apiRequest(`/api/v1/accounts/${id}`, {
+    errorMessage: '無法載入帳戶，請稍後再試。',
+  })
+  return response.json()
+}
+
 export async function createAccount(details: CreateAccount): Promise<Account> {
   const response = await apiRequest('/api/v1/accounts', {
     method: 'POST',
@@ -69,6 +76,13 @@ export async function updateAccountDisplay(
     errorMessage: '無法更新顯示位數，請稍後再試。',
   })
   return response.json()
+}
+
+export async function deleteAccount(id: number): Promise<void> {
+  await apiRequest(`/api/v1/accounts/${id}`, {
+    method: 'DELETE',
+    errorMessage: '無法刪除帳戶，請稍後再試。',
+  })
 }
 
 export async function listTransactions(accountId?: number): Promise<Transaction[]> {
