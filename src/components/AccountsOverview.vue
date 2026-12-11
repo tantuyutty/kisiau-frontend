@@ -48,7 +48,7 @@ onMounted(() => {
         :title="account.name"
         :as="{ title: 'h3' }"
         :ui="{
-          root: 'min-w-48 ks-shadow rounded-2xl',
+          root: 'min-w-48 ks-shadow rounded-lg',
           header: '[contain:inline-size] px-3 py-2 sm:px-3',
           title: 'wrap-anywhere',
           body: 'sm:px-3 sm:py-2 py-2 px-3',
