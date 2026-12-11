@@ -193,8 +193,8 @@ function submit() {
           fieldset: 'flex-nowrap',
           item:
             `${buttonUi.base} cursor-pointer min-w-0 flex-1 transition-all duration-120` +
-            ' has-data-[state=checked]:shadow-primary/50 not-has-disabled:has-focus-visible:shadow-primary' +
-            ' hover:not-has-disabled:not-has-aria-disabled:not-has-focus-visible:not-has-data-[state=checked]:shadow-[color:var(--ui-border-accented)]',
+            ' has-data-[state=checked]:shadow-primary/10 not-has-disabled:has-focus-visible:shadow-primary/20' +
+            'hover:not-has-disabled:not-has-aria-disabled:not-has-focus-visible:not-has-data-[state=checked]:0',
         }"
         class="w-full"
       />

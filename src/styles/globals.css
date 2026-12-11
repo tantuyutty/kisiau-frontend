@@ -30,6 +30,9 @@
   [role='button']:not(:disabled) {
     cursor: pointer;
   }
+  body {
+    @apply antialiased text-default bg-default;
+  }
 }
 
 @theme {
@@ -53,7 +56,7 @@
 }
 
 @utility ks-shadow {
-  @apply border-2 border-default shadow-[0px_2px_0px_0px_var(--ui-border)] dark:shadow-[0px_2px_0px_0px_var(--ui-border)] hover:shadow-[0px_2px_0px_0px_var(--ui-border)];
+  @apply border-2 border-default shadow-[inset_0px_-2px_var(--ui-color-neutral-200),inset_0px_1px_white] dark:shadow-[inset_0px_-3px_var(--ui-color-neutral-900),inset_0px_1px_var(--ui-color-neutral-600)];
 }
 
 @layer components {
@@ -69,10 +72,10 @@
 /* Keep the radius overridable; place the branded skin after Nuxt UI's utilities. */
 @layer utilities {
   .ks-btn {
-    @apply px-3 py-2 whitespace-nowrap font-bold tracking-tighter leading-6 select-none transition-all duration-120;
+    @apply px-3 py-2 whitespace-nowrap font-bold tracking-tighter leading-6 select-none transition-[background-color,border-color,color,box-shadow] duration-120;
 
     &:not(:where(.ks-btn-ghost, .ks-btn-danger)) {
-      @apply bg-default text-default outline-0 ks-shadow;
+      @apply bg-(--ui-color-neutral-100) dark:bg-(--ui-color-neutral-800) text-default outline-0 ks-shadow;
 
       @variant hover {
         @apply bg-muted;
@@ -83,12 +86,16 @@
       }
 
       &:focus-visible {
-        @apply outline-2 outline-black/50 dark:outline-white/50;
+        @apply outline-3 outline-solid outline-(--ui-color-neutral-500)/50;
       }
     }
 
     &.ks-btn-ghost {
       @apply border-0;
+
+      &:hover {
+        @apply bg-accented;
+      }
 
       &:active {
         @apply bg-accented;
@@ -108,7 +115,7 @@
     }
 
     &:active:where(:not(:disabled, [aria-disabled='true'])) {
-      @apply translate-y-0.5 shadow-none;
+      @apply shadow-[inset_0_0px_0_var(--ui-color-neutral-200),inset_0_0px_0_var(--ui-color-neutral-500)] dark:shadow-[inset_0_0px_0_var(--ui-color-neutral-800),inset_0_0px_0_var(--ui-color-neutral-600)];
     }
 
     &:is(:disabled, [aria-disabled='true']) {

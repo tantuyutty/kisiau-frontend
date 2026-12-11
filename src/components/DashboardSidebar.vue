@@ -3,12 +3,10 @@ import { ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from '@nuxt/ui/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
-import { buttonUi } from '@/styles/button'
+import { buttonUi, ghostButtonUi } from '@/styles/button'
 import { ArrowLeftRight, House, Menu, Wallet, X } from '@lucide/vue'
 import type { NavigationMenuItem } from '@nuxt/ui'
 import { SelectUi } from '@/styles/select'
-
-const popoverItemUi = { base: SelectUi.item }
 
 const navItems: NavigationMenuItem[] = [
   { label: '總覽', icon: House, to: '/dashboard/overview' },
@@ -122,7 +120,10 @@ const handleLogout = async () => {
         :collapsed="collapsed"
         :items="navItems"
         orientation="vertical"
-        :ui="{ list: 'flex flex-col gap-2', link: 'ks-btn' }"
+        :ui="{
+          list: 'flex flex-col gap-2',
+          link: `${buttonUi.base} focus-visible:before:outline-none`,
+        }"
       />
     </template>
 
@@ -151,7 +152,7 @@ const handleLogout = async () => {
               exact
               color="neutral"
               variant="ghost"
-              :ui="popoverItemUi"
+              :ui="ghostButtonUi"
               @click="close"
             />
             <UButton
@@ -160,7 +161,7 @@ const handleLogout = async () => {
               label="回首頁"
               color="neutral"
               variant="ghost"
-              :ui="popoverItemUi"
+              :ui="ghostButtonUi"
               @click="close"
             />
           </div>
@@ -172,7 +173,7 @@ const handleLogout = async () => {
               :loading="isLoggingOut"
               color="error"
               variant="ghost"
-              :ui="popoverItemUi"
+              :ui="ghostButtonUi"
               @click="handleLogout"
             />
           </div>
