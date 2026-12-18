@@ -12,4 +12,5 @@ const auth = useAuthStore()
   </header>
 
   <AccountsOverview />
+  <TransactionChart />
 </template>

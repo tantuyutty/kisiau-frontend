@@ -1,6 +1,7 @@
 import { apiRequest } from './http'
 
 export type DisplayDecimalPlaces = 0 | 1 | 2
+export type TransactionRange = { from: string; to: string }
 
 export interface Account {
   id: number
@@ -85,9 +86,21 @@ export async function deleteAccount(id: number): Promise<void> {
   })
 }
 
-export async function listTransactions(accountId?: number): Promise<Transaction[]> {
-  const query = accountId === undefined ? '' : `?account_id=${accountId}`
-  const response = await apiRequest(`/api/v1/transactions${query}`, {
+export async function listTransactions(
+  accountId?: number,
+  range?: TransactionRange,
+): Promise<Transaction[]> {
+  const params = new URLSearchParams()
+
+  if (accountId !== undefined) params.set('account_id', String(accountId))
+  if (range) {
+    params.set('from', range.from)
+    params.set('to', range.to)
+  }
+
+  const query = params.toString()
+  const path = query ? `/api/v1/transactions?${query}` : '/api/v1/transactions'
+  const response = await apiRequest(path, {
     errorMessage: '無法載入交易，請稍後再試。',
   })
   return response.json()

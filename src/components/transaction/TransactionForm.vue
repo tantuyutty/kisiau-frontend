@@ -307,7 +307,7 @@ function submit() {
               locale="zh-TW"
               initial-focus
               @update:model-value="
-                (date) => {
+                (date: DateValue | undefined) => {
                   form.occurredDate = date ?? form.occurredDate
                   close()
                 }
