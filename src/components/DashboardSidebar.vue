@@ -3,7 +3,6 @@ import { ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from '@nuxt/ui/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
-import { buttonUi, ghostButtonUi } from '@/styles/button'
 import { ArrowLeftRight, House, Menu, Wallet, X } from '@lucide/vue'
 import type { NavigationMenuItem } from '@nuxt/ui'
 import { SelectUi } from '@/styles/select'
@@ -63,17 +62,15 @@ const handleLogout = async () => {
 </script>
 
 <template>
-  <div ref="mobileNav" class="dashboard-mobile-nav">
+  <div ref="mobileNav" class="px-2 flex items-center min-h-13 md:hidden">
     <UDashboardSidebarToggle
-      class="mobile-nav-toggle text-base"
-      variant="solid"
-      :ui="buttonUi"
-      label="導覽選單"
+      size="lg"
       aria-label="導覽選單"
       aria-haspopup="dialog"
       :aria-expanded="mobileNavOpen"
       :icon="Menu"
     />
+    <h1 class="px-2 text-2xl tracking-tighter font-extrabold">kisiau</h1>
   </div>
   <UDashboardSidebar
     v-model:open="mobileNavOpen"
@@ -83,8 +80,7 @@ const handleLogout = async () => {
     :default-size="220"
     :min-size="168"
     :max-size="360"
-    :collapsed-size="54"
-    class="dashboard-sidebar"
+    :collapsed-size="52"
     role="navigation"
     aria-label="後台導覽"
     mode="slideover"
@@ -96,23 +92,23 @@ const handleLogout = async () => {
       content: { onCloseAutoFocus: restoreMobileNavFocus },
     }"
     :ui="{
-      root: 'flex lg:flex min-h-0 min-w-0 border-0',
-      header:
-        'dashboard-mobile-header h-auto justify-between border-b border-default p-0 pb-4 sm:px-0',
+      root: 'ml-1 my-1 col-start-1 row-start-1 flex min-h-0 min-w-0 border-0 pe-2 lg:flex [&>[data-slot=header]]:hidden [@media(max-width:768px)]:hidden',
+      header: 'h-auto justify-between border-b border-default p-0 pb-4 sm:px-0',
       body: 'flex-none overflow-visible p-0 sm:px-0 gap-2',
       footer: 'mt-auto block p-0 sm:px-0',
-      handle: 'dashboard-resize-handle before:hidden',
+      handle:
+        'z-1 col-start-1 row-start-1 grid w-2 place-items-center justify-self-end before:hidden after:h-full after:w-px after:rounded-xs after:bg-(--ui-border-accented) lg:grid [&:hover]:after:bg-(--ui-text-muted) [@media(max-width:768px)]:hidden',
       content:
-        'max-w-72 sm:max-w-72 gap-4 overflow-y-auto divide-y-0 border-e-2 border-default p-4 motion-reduce:animate-none',
+        'max-w-72 sm:max-w-72 gap-4 overflow-y-auto divide-y-0 border-e-1 border-default p-4 motion-reduce:animate-none',
       overlay: 'bg-black/40 motion-reduce:animate-none',
     }"
   >
     <template #header>
-      <h2 class="text-lg font-bold">後台導覽</h2>
+      <h2 class="text-lg font-bold">目錄</h2>
     </template>
 
     <template #toggle>
-      <UDashboardSidebarToggle variant="solid" :ui="buttonUi" :icon="X" aria-label="關閉導覽選單" />
+      <UDashboardSidebarToggle :icon="X" />
     </template>
 
     <template #default="{ collapsed }">
@@ -121,8 +117,9 @@ const handleLogout = async () => {
         :items="navItems"
         orientation="vertical"
         :ui="{
-          list: 'flex flex-col gap-2',
-          link: `${buttonUi.base} focus-visible:before:outline-none`,
+          list: 'flex flex-col',
+          link: `before:inset-y-0 p-2.5 border-2 border-transparent data-active:border-black rounded-xl before:rounded-xl focus-visible:before:outline-none data-active:before:bg-primary data-active:text-black data-active:font-semibold${collapsed ? ' justify-center' : ''}`,
+          linkLeadingIcon: 'group-data-active:text-black',
         }"
       />
     </template>
@@ -137,10 +134,11 @@ const handleLogout = async () => {
           icon="i-lucide-menu"
           label="個人設置"
           :title="collapsed ? '個人設置' : undefined"
-          class="nav-btn"
-          :class="{ 'nav-btn-collapsed': collapsed }"
+          class="min-h-10 w-full"
+          :class="{ 'justify-center': collapsed }"
           color="neutral"
-          :ui="{ ...buttonUi, label: collapsed ? 'sr-only' : undefined }"
+          variant="ghost"
+          :ui="{ label: collapsed ? 'sr-only' : undefined }"
         />
 
         <template #content="{ close }">
@@ -152,7 +150,6 @@ const handleLogout = async () => {
               exact
               color="neutral"
               variant="ghost"
-              :ui="ghostButtonUi"
               @click="close"
             />
             <UButton
@@ -161,7 +158,6 @@ const handleLogout = async () => {
               label="回首頁"
               color="neutral"
               variant="ghost"
-              :ui="ghostButtonUi"
               @click="close"
             />
           </div>
@@ -173,7 +169,6 @@ const handleLogout = async () => {
               :loading="isLoggingOut"
               color="error"
               variant="ghost"
-              :ui="ghostButtonUi"
               @click="handleLogout"
             />
           </div>
@@ -182,27 +177,3 @@ const handleLogout = async () => {
     </template>
   </UDashboardSidebar>
 </template>
-
-<style scoped>
-.nav-btn {
-  display: inline-flex;
-  gap: 8px;
-  text-align: center;
-  align-items: center;
-  height: 44px;
-  width: 100%;
-}
-
-.nav-btn-collapsed {
-  display: grid;
-  place-items: center;
-}
-
-@media (max-width: 768px) {
-  .mobile-nav-toggle {
-    display: flex;
-    width: 100%;
-    align-items: center;
-  }
-}
-</style>

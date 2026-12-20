@@ -101,7 +101,7 @@ Select an account card to open its details page at `/dashboard/accounts/:id`. Th
 
 Account and transaction forms use Nuxt UI's `UForm`, `UFormField`, and form controls. `UInput`, `UTextarea`, and `USelect` share site-wide styles; text inputs and textareas default to size `lg`. Dashboard menus are portalled into `#dashboard` so they inherit its color scheme.
 
-Use `buttonUi` from `src/styles/button.ts` for branded Nuxt UI buttons, `ghostButtonUi` with `color="neutral"` and `variant="ghost"` for quiet secondary actions, or `dangerButtonUi` with `color="error"` for destructive actions. Use the soft variant to open the delete confirmation and the solid variant to confirm. Native buttons and button-styled links use `.ks-btn`; keep layout on the caller.
+Nuxt UI buttons select their appearance with `color` and `variant`: neutral and primary solid buttons use the branded style, ghost buttons use the quiet style, and error soft and solid buttons use the destructive style. Use `color="error" variant="soft"` to open a delete confirmation and `color="error" variant="solid"` to confirm. Native buttons and button-styled links use `.ks-btn`; keep layout on the caller.
 
 Use `.error-alert` for inline errors and `text-muted` for secondary text. Keep auth-only and finance-only semantic classes in their scoped stylesheets.
 

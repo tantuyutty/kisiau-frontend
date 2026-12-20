@@ -6,7 +6,6 @@ import type { Account, Transaction, UpdateTransaction } from '@/api/finance'
 import TransactionForm from '@/components/transaction/TransactionForm.vue'
 import { useAccountsStore } from '@/stores/accounts'
 import { useTransactionsStore } from '@/stores/transactions'
-import { buttonUi, dangerButtonUi, ghostButtonUi } from '@/styles/button'
 import { formatLocalDateTime } from '@/utils/date-time'
 import { formatAmount } from '@/utils/finance-format'
 import { categoryStickerByLabel } from '@/utils/transaction-categories'
@@ -178,24 +177,17 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
         重新載入交易明細
       </UButton>
       <template v-else-if="mode === 'show'">
-        <UButton
-          type="button"
-          color="neutral"
-          icon="i-lucide-edit"
-          :ui="buttonUi"
-          @click="changeMode('edit')"
-        >
-          編輯交易
+        <UButton type="button" color="neutral" icon="i-lucide-edit" @click="changeMode('edit')">
+          編輯
         </UButton>
         <UButton
           type="button"
           color="error"
           variant="soft"
           icon="i-lucide-trash-2"
-          :ui="dangerButtonUi"
           @click="changeMode('delete')"
         >
-          刪除交易
+          刪除
         </UButton>
       </template>
       <template v-else>
@@ -203,8 +195,7 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
           type="button"
           color="neutral"
           variant="ghost"
-          :icon="mode === 'delete' || mode === 'edit' ? 'i-lucide-arrow-left' : undefined"
-          :ui="mode === 'delete' || mode === 'edit' ? ghostButtonUi : undefined"
+          icon="i-lucide-arrow-left"
           :disabled="isChanging"
           @click="changeMode('show')"
         >
@@ -214,9 +205,8 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
           v-if="mode === 'delete'"
           type="button"
           color="error"
-          variant="soft"
+          variant="solid"
           icon="i-lucide-trash-2"
-          :ui="dangerButtonUi"
           :loading="isChanging"
           :disabled="isCreating"
           @click="removeDetails"
@@ -228,7 +218,6 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
           type="submit"
           color="neutral"
           icon="i-lucide-save"
-          :ui="buttonUi"
           :form="editForm?.formId"
           :disabled="editForm?.submitDisabled ?? true"
         >

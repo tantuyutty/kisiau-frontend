@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import idkImg from '@/assets/idk.jpeg'
-import { buttonUi } from '@/styles/button'
 </script>
 
 <template>
@@ -15,7 +14,7 @@ import { buttonUi } from '@/styles/button'
       <img :src="idkImg" alt="idk" />
     </template>
     <template #links>
-      <UButton to="/" size="lg" icon="i-lucide-arrow-left" label="回到首頁" :ui="buttonUi" />
+      <UButton to="/" size="lg" icon="i-lucide-arrow-left" label="回到首頁" />
     </template>
   </UError>
 </template>

@@ -2,7 +2,6 @@
 import { reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { buttonUi } from '@/styles/button'
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 
@@ -76,7 +75,7 @@ async function handleLogin(event: FormSubmitEvent<Schema>) {
       />
     </UFormField>
 
-    <UButton type="submit" color="neutral" :loading="loading" block :ui="buttonUi">
+    <UButton type="submit" color="primary" :loading="loading" block>
       {{ loading ? '登入中...' : '登入' }}
     </UButton>
   </UForm>

@@ -10,7 +10,6 @@ import {
 import type { InputTimeProps } from '@nuxt/ui'
 import { computed, ref, shallowReactive, watch } from 'vue'
 import type { Account, CreateTransaction, Transaction, UpdateTransaction } from '@/api/finance'
-import { buttonUi } from '@/styles/button'
 import { SelectUi } from '@/styles/select'
 import { categoryStickerByLabel, categoryStickers } from '@/utils/transaction-categories'
 
@@ -192,8 +191,8 @@ function submit() {
         :ui="{
           fieldset: 'flex-nowrap',
           item:
-            `${buttonUi.base} cursor-pointer min-w-0 flex-1 transition-all duration-120` +
-            ' has-data-[state=checked]:shadow-primary/10 not-has-disabled:has-focus-visible:shadow-primary/20' +
+            'border-2 cursor-pointer min-w-0 flex-1 transition-all duration-120' +
+            'not-has-disabled:has-focus-visible:shadow-primary/20' +
             'hover:not-has-disabled:not-has-aria-disabled:not-has-focus-visible:not-has-data-[state=checked]:0',
         }"
         class="w-full"

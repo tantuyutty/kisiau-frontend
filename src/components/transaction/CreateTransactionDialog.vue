@@ -8,7 +8,6 @@ import TransactionForm from '@/components/transaction/TransactionForm.vue'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
 import { useTransactionsStore } from '@/stores/transactions'
-import { buttonUi, ghostButtonUi } from '@/styles/button'
 
 const route = useRoute()
 const toast = useToast()
@@ -64,27 +63,14 @@ async function submit(details: CreateTransaction) {
     portal="#dashboard"
     scrollable
   >
-    <UButton
-      type="button"
-      color="neutral"
-      size="lg"
-      icon="i-lucide-plus"
-      :ui="buttonUi"
-      :disabled="isCreating"
-    >
+    <UButton type="button" size="xl" icon="i-lucide-plus" :disabled="isCreating">
       新增交易
     </UButton>
 
     <template #body>
       <div v-if="accountsError" class="error-alert" role="alert">
         <p>{{ accountsError }}</p>
-        <UButton
-          class="mt-2"
-          type="button"
-          color="neutral"
-          :ui="buttonUi"
-          @click="accountsStore.load()"
-        >
+        <UButton class="mt-2" type="button" color="neutral" @click="accountsStore.load()">
           重新載入帳戶
         </UButton>
       </div>
@@ -113,7 +99,6 @@ async function submit(details: CreateTransaction) {
         type="button"
         color="neutral"
         variant="ghost"
-        :ui="ghostButtonUi"
         :disabled="isCreating"
         @click="open = false"
       >
@@ -123,7 +108,6 @@ async function submit(details: CreateTransaction) {
         v-if="activeAccounts.length"
         type="submit"
         color="neutral"
-        :ui="buttonUi"
         :form="form?.formId"
         :disabled="form?.submitDisabled ?? true"
         :loading="isCreating"

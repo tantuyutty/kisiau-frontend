@@ -13,26 +13,14 @@ const auth = useAuthStore()
       <h2 class="px-2 text-xl tracking-tighter">kisiau</h2>
     </RouterLink>
     <ul class="menu-list">
-      <li class="menu-item flex items-center">
-        <UColorModeSelect
-          aria-label="主題"
-          :trailing="false"
-          :ui="{
-            ...SelectUi,
-            base: `ks-btn size-[44px]! rounded-lg ring-0`,
-            leading: 'static ps-0',
-            leadingIcon: 'text-default',
-            value: 'sr-only',
-            content: `${SelectUi.content} w-max min-w-36`,
-          }"
-          class="size-10 justify-center p-0"
-        />
+      <li class="flex items-center">
+        <UColorModeButton variant="ghost" />
       </li>
-      <li v-if="auth.user" class="menu-item">
-        <RouterLink class="ks-btn block" :to="{ name: 'Overview' }">去記帳！</RouterLink>
+      <li v-if="auth.user">
+        <UButton :to="{ name: 'Overview' }">去記帳！</UButton>
       </li>
-      <li v-if="!auth.user" class="menu-item">
-        <RouterLink class="ks-btn block" :to="{ name: 'Login' }">登入</RouterLink>
+      <li v-if="!auth.user">
+        <UButton :to="{ name: 'Login' }">登入</UButton>
       </li>
     </ul>
   </nav>
@@ -54,11 +42,6 @@ nav {
 }
 
 nav a {
-  text-decoration: none;
-}
-
-nav a:visited {
-  color: var(--ui-text);
   text-decoration: none;
 }
 

@@ -5,7 +5,6 @@ import { useToast } from '@nuxt/ui/composables/useToast'
 import type { Account, DisplayDecimalPlaces } from '@/api/finance'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
-import { buttonUi } from '@/styles/button'
 import { formatAmount } from '@/utils/finance-format'
 
 const accountsStore = useAccountsStore()
@@ -199,7 +198,7 @@ onMounted(() => {
             />
           </UFormField>
           <div class="form-actions">
-            <UButton type="submit" color="neutral" :ui="buttonUi" :disabled="createDisabled">
+            <UButton type="submit" color="neutral" :disabled="createDisabled">
               {{ isSubmitting ? '建立中…' : '建立帳戶' }}
             </UButton>
           </div>
@@ -264,7 +263,7 @@ onMounted(() => {
             <UCard
               v-for="account in accounts"
               :key="account.id"
-              :ui="{ root: 'min-w-48 ks-shadow rounded-2xl', body: 'p-0 sm:p-0' }"
+              :ui="{ root: 'min-w-48 border-2 border-default rounded-lg', body: 'p-0 sm:p-0' }"
               variant="soft"
             >
               <RouterLink

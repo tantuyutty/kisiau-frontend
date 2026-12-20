@@ -3,7 +3,6 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from '@nuxt/ui/composables/useToast'
 import { register } from '@/api/auth'
-import { buttonUi } from '@/styles/button'
 
 const router = useRouter()
 const form = reactive({
@@ -114,7 +113,7 @@ const handleRegister = async () => {
         required
       />
     </UFormField>
-    <UButton type="submit" color="neutral" :ui="buttonUi" :disabled="isLoading" block>
+    <UButton type="submit" :disabled="isLoading" block>
       {{ isLoading ? '註冊中...' : '註冊' }}
     </UButton>
   </UForm>

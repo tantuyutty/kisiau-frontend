@@ -5,7 +5,6 @@ import { useToast } from '@nuxt/ui/composables/useToast'
 import type { Account } from '@/api/finance'
 import { useAccountsStore } from '@/stores/accounts'
 import { useAuthStore } from '@/stores/auth'
-import { buttonUi, dangerButtonUi, ghostButtonUi } from '@/styles/button'
 import { formatAmount } from '@/utils/finance-format'
 
 const route = useRoute()
@@ -96,7 +95,6 @@ async function removeAccount() {
         color="neutral"
         variant="ghost"
         icon="i-lucide-arrow-left"
-        :ui="ghostButtonUi"
       >
         返回帳戶列表
       </UButton>
@@ -140,7 +138,6 @@ async function removeAccount() {
           <UButton
             :to="{ name: 'Transactions', query: { account_id: String(detail.id) } }"
             color="neutral"
-            :ui="buttonUi"
           >
             查看交易
           </UButton>
@@ -156,13 +153,7 @@ async function removeAccount() {
             portal="#dashboard"
             scrollable
           >
-            <UButton
-              type="button"
-              color="error"
-              variant="soft"
-              icon="i-lucide-trash-2"
-              :ui="dangerButtonUi"
-            >
+            <UButton type="button" color="error" variant="soft" icon="i-lucide-trash-2">
               刪除帳戶
             </UButton>
 
@@ -188,7 +179,6 @@ async function removeAccount() {
                 type="button"
                 color="neutral"
                 variant="ghost"
-                :ui="ghostButtonUi"
                 :disabled="accountsStore.isDeleting"
                 @click="deleteOpen = false"
               >
@@ -197,8 +187,8 @@ async function removeAccount() {
               <UButton
                 type="button"
                 color="error"
+                variant="solid"
                 icon="i-lucide-trash-2"
-                :ui="dangerButtonUi"
                 :loading="accountsStore.isDeleting"
                 :disabled="auth.isUpdatingDefaultAccount"
                 @click="removeAccount"

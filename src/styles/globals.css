@@ -40,23 +40,20 @@
 }
 
 :root {
-  background-color: var(--ui-bg);
-  color: var(--ui-text);
   color-scheme: light;
-  --ui-primary: #b79900;
+  --ui-bg: #faf8f3;
+  --ui-primary: #efd556;
   --ui-text: var(--ui-color-neutral-700);
   --ui-border: #555555;
 }
 
 :root.dark {
   color-scheme: dark;
+  --ui-bg: var(--ui-color-neutral-900);
   --ui-primary: #efd556;
   --ui-text: var(--ui-color-neutral-200);
   --ui-border: #777777;
-}
-
-@utility ks-shadow {
-  @apply border-2 border-default shadow-[inset_0px_-2px_var(--ui-color-neutral-200),inset_0px_1px_white] dark:shadow-[inset_0px_-3px_var(--ui-color-neutral-900),inset_0px_1px_var(--ui-color-neutral-600)];
+  --ui-bg-muted: var(--ui-color-neutral-800);
 }
 
 @layer components {
@@ -75,7 +72,7 @@
     @apply px-3 py-2 whitespace-nowrap font-bold tracking-tighter leading-6 select-none transition-[background-color,border-color,color,box-shadow] duration-120;
 
     &:not(:where(.ks-btn-ghost, .ks-btn-danger)) {
-      @apply bg-(--ui-color-neutral-100) dark:bg-(--ui-color-neutral-800) text-default outline-0 ks-shadow;
+      @apply bg-linear-to-b from-white to-(--ui-color-neutral-200) dark:bg-(--ui-color-neutral-800) text-default outline-0 border-2 border-default;
 
       @variant hover {
         @apply bg-muted;

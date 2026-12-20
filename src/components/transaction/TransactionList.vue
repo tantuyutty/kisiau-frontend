@@ -3,7 +3,6 @@ import { computed, shallowRef } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { getLocalTimeZone, today } from '@internationalized/date'
 import type { Transaction } from '@/api/finance'
-import { buttonUi } from '@/styles/button'
 import { useAccountsStore } from '@/stores/accounts'
 import { formatAmount } from '@/utils/finance-format'
 import { categoryStickerByLabel } from '@/utils/transaction-categories'
@@ -99,13 +98,14 @@ function selectTransaction(id: number, event: MouseEvent) {
     <li v-for="transaction in monthlyTransactions" :key="transaction.id">
       <UButton
         type="button"
+        color="neutral"
+        variant="soft"
         class="flex w-full items-center gap-2 text-left"
         :aria-label="`查看交易：${transaction.title || transaction.category}`"
         :aria-description="
           transaction.title && transaction.category ? `分類：${transaction.category}` : undefined
         "
         aria-haspopup="dialog"
-        :ui="buttonUi"
         @click="selectTransaction(transaction.id, $event)"
       >
         <span class="inline-flex shrink-0 rounded-full bg-muted p-2" aria-hidden="true">

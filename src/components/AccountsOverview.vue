@@ -38,36 +38,50 @@ onMounted(() => {
   <p v-else-if="accounts.hasLoaded && !accounts.activeAccounts.length" class="text-muted">
     目前沒有可用的帳戶。
   </p>
-  <div ref="accountScroller" class="overflow-x-auto scrollbar-none pb-1" :style="scrollShadowStyle">
-    <UPageGrid
-      class="w-max grid-flow-col auto-cols-max grid-cols-none gap-4 sm:grid-cols-none lg:grid-cols-none"
+
+  <!-- big screen -->
+  <div
+    ref="accountScroller"
+    class="overflow-x-auto scrollbar-none pb-1 flex gap-2"
+    :style="scrollShadowStyle"
+  >
+    <div
+      v-for="account in accounts.activeAccounts"
+      :key="account.id"
+      class="min-w-48 p-4 rounded-xl bg-muted border-2 hidden md:block"
     >
-      <UCard
-        v-for="account in accounts.activeAccounts"
-        :key="account.id"
-        :title="account.name"
-        :as="{ title: 'h3' }"
-        :ui="{
-          root: 'min-w-48 ks-shadow rounded-lg',
-          header: '[contain:inline-size] px-3 py-2 sm:px-3',
-          title: 'wrap-anywhere',
-          body: 'sm:px-3 sm:py-2 py-2 px-3',
-        }"
-        variant="soft"
+      <h3>{{ account.name }}</h3>
+      <p class="text-sm text-muted">目前餘額</p>
+      <p
+        :class="
+          Number(account.balance) < 0
+            ? 'text-red-700 dark:text-red-300'
+            : 'text-green-700 dark:text-green-300'
+        "
+        class="whitespace-nowrap text-2xl font-semibold tabular-nums"
       >
-        <p class="text-sm text-muted">目前餘額</p>
-        <p
-          :class="
-            Number(account.balance) < 0
-              ? 'text-red-700 dark:text-red-300'
-              : 'text-green-700 dark:text-green-300'
-          "
-          class="whitespace-nowrap text-2xl font-semibold tabular-nums"
-        >
-          {{ account.currency }}
-          {{ formatAmount(account.balance, account.display_decimal_places) }}
-        </p>
-      </UCard>
-    </UPageGrid>
+        {{ account.currency }}
+        {{ formatAmount(account.balance, account.display_decimal_places) }}
+      </p>
+    </div>
+  </div>
+
+  <!-- small screen -->
+  <div class="w-full flex flex-col gap-1 bg-muted p-4 rounded-xl md:hidden">
+    <div v-for="account in accounts.activeAccounts" :key="account.id" class="w-full flex gap-2">
+      <h3>{{ account.name }}</h3>
+      <USeparator />
+      <p
+        :class="
+          Number(account.balance) < 0
+            ? 'text-red-700 dark:text-red-300'
+            : 'text-green-700 dark:text-green-300'
+        "
+        class="whitespace-nowrap font-semibold tabular-nums"
+      >
+        {{ account.currency }}
+        {{ formatAmount(account.balance, account.display_decimal_places) }}
+      </p>
+    </div>
   </div>
 </template>
