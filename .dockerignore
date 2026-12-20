@@ -1,0 +1,10 @@
+.git
+**/.env
+**/.env.*
+node_modules
+dist
+dist-ssr
+coverage
+**/*.tsbuildinfo
+auto-imports.d.ts
+components.d.ts
