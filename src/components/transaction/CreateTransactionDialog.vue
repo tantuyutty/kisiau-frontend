@@ -56,10 +56,6 @@ async function submit(details: CreateTransaction) {
     title="新增交易"
     :close="!isCreating"
     :dismissible="!isCreating"
-    :ui="{
-      overlay: 'bg-transparent backdrop-blur-[2px] scrollbar-gutter-stable',
-      footer: 'justify-end',
-    }"
     portal="#dashboard"
     scrollable
   >
@@ -99,6 +95,7 @@ async function submit(details: CreateTransaction) {
         type="button"
         color="neutral"
         variant="ghost"
+        size="lg"
         :disabled="isCreating"
         @click="open = false"
       >
@@ -108,6 +105,7 @@ async function submit(details: CreateTransaction) {
         v-if="activeAccounts.length"
         type="submit"
         color="neutral"
+        size="lg"
         :form="form?.formId"
         :disabled="form?.submitDisabled ?? true"
         :loading="isCreating"

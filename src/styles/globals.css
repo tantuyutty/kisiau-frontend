@@ -45,6 +45,7 @@
   --ui-primary: #efd556;
   --ui-text: var(--ui-color-neutral-700);
   --ui-border: #555555;
+  --ui-header-height: 2rem;
 }
 
 :root.dark {
@@ -54,6 +55,7 @@
   --ui-text: var(--ui-color-neutral-200);
   --ui-border: #777777;
   --ui-bg-muted: var(--ui-color-neutral-800);
+  --ui-header-height: 2rem;
 }
 
 @layer components {

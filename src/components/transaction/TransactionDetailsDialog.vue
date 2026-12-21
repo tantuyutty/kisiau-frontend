@@ -118,17 +118,33 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
     :close="!isChanging"
     :dismissible="!isChanging"
     :content="content"
-    :ui="{
-      overlay: 'bg-transparent backdrop-blur-[2px] scrollbar-gutter-stable',
-      footer: 'flex-wrap justify-end gap-2',
-    }"
     portal="#dashboard"
     scrollable
     @update:open="updateOpen"
   >
-    <template #body>
-      <p v-if="loading" class="text-muted" role="status">載入交易明細中…</p>
-      <div v-else class="grid gap-4">
+    <template v-if="loading" #body>
+      <div class="text-muted" role="status">
+        <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 wrap-anywhere">
+          <dt class="text-muted">標題</dt>
+          <dd></dd>
+          <dt class="text-muted">交易類型</dt>
+          <dd></dd>
+          <dt class="text-muted">帳戶</dt>
+          <dd></dd>
+          <dt class="text-muted">金額</dt>
+          <dd></dd>
+          <dt class="text-muted">分類</dt>
+          <dd></dd>
+          <dt class="text-muted">描述</dt>
+          <dd></dd>
+          <dt class="text-muted">交易時間</dt>
+          <dd></dd>
+        </dl>
+      </div>
+    </template>
+
+    <template v-else #body>
+      <div class="grid gap-4">
         <p v-if="errorText" class="error-alert whitespace-pre-line" role="alert">
           {{ errorText }}
         </p>
@@ -172,19 +188,23 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
       </div>
     </template>
 
-    <template v-if="!loading" #footer>
-      <UButton v-if="!detail" type="button" color="neutral" variant="outline" @click="loadDetails">
-        重新載入交易明細
-      </UButton>
-      <template v-else-if="mode === 'show'">
-        <UButton type="button" color="neutral" icon="i-lucide-edit" @click="changeMode('edit')">
+    <template #footer>
+      <template v-if="mode === 'show'">
+        <UButton
+          type="button"
+          color="neutral"
+          size="lg"
+          :disabled="loading"
+          @click="changeMode('edit')"
+        >
           編輯
         </UButton>
         <UButton
           type="button"
           color="error"
           variant="soft"
-          icon="i-lucide-trash-2"
+          size="lg"
+          :disabled="loading"
           @click="changeMode('delete')"
         >
           刪除
@@ -195,7 +215,7 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
           type="button"
           color="neutral"
           variant="ghost"
-          icon="i-lucide-arrow-left"
+          size="lg"
           :disabled="isChanging"
           @click="changeMode('show')"
         >
@@ -206,7 +226,7 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
           type="button"
           color="error"
           variant="solid"
-          icon="i-lucide-trash-2"
+          size="lg"
           :loading="isChanging"
           :disabled="isCreating"
           @click="removeDetails"
@@ -217,7 +237,7 @@ const content = { onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', eve
           v-else
           type="submit"
           color="neutral"
-          icon="i-lucide-save"
+          size="lg"
           :form="editForm?.formId"
           :disabled="editForm?.submitDisabled ?? true"
         >

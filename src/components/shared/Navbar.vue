@@ -14,13 +14,13 @@ const auth = useAuthStore()
     </RouterLink>
     <ul class="menu-list">
       <li class="flex items-center">
-        <UColorModeButton variant="ghost" />
+        <UColorModeButton size="xl" variant="ghost" />
       </li>
       <li v-if="auth.user">
-        <UButton :to="{ name: 'Overview' }">去記帳！</UButton>
+        <UButton size="xl" :to="{ name: 'Overview' }">去記帳！</UButton>
       </li>
       <li v-if="!auth.user">
-        <UButton :to="{ name: 'Login' }">登入</UButton>
+        <UButton size="xl" :to="{ name: 'Login' }">登入</UButton>
       </li>
     </ul>
   </nav>

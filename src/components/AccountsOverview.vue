@@ -6,26 +6,10 @@ import { formatAmount } from '@/utils/finance-format'
 
 const accounts = useAccountsStore()
 
-const accountScroller = useTemplateRef<HTMLDivElement>('accountScroller')
+const accountScroller = useTemplateRef('accountScroller')
 const { style: scrollShadowStyle } = useScrollShadow(accountScroller, {
   orientation: 'horizontal',
 })
-
-watch(
-  accountScroller,
-  (scroller, _, onCleanup) => {
-    if (!scroller) return
-
-    // Nuxt UI remeasures on scroll, not when the viewport or card widths change.
-    const observer = new ResizeObserver(() => {
-      scroller.dispatchEvent(new Event('scroll'))
-    })
-    observer.observe(scroller)
-    if (scroller.firstElementChild) observer.observe(scroller.firstElementChild)
-    onCleanup(() => observer.disconnect())
-  },
-  { flush: 'post' },
-)
 
 onMounted(() => {
   void accounts.load()
@@ -42,8 +26,8 @@ onMounted(() => {
   <!-- big screen -->
   <div
     ref="accountScroller"
-    class="overflow-x-auto scrollbar-none pb-1 flex gap-2"
     :style="scrollShadowStyle"
+    class="overflow-x-auto scrollbar-thin pb-1 flex gap-2"
   >
     <div
       v-for="account in accounts.activeAccounts"
